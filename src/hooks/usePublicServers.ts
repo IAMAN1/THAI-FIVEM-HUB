@@ -39,7 +39,8 @@ export function usePublicServers() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
+    const client = supabase
+    if (!isSupabaseConfigured || !client) {
       setLoading(false)
       return
     }
@@ -48,7 +49,7 @@ export function usePublicServers() {
     const load = async () => {
       setLoading(true)
       setError('')
-      const { data, error: queryError } = await supabase
+      const { data, error: queryError } = await client
         .from('servers')
         .select('id,name,description,short_description,connect_address,max_players,verification_status,is_featured,created_at,category:server_categories(name)')
         .eq('visibility', 'published')
