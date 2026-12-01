@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Plus, Pencil, Trash2, X, LoaderCircle, Server, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Plus, Pencil, Trash2, X, LoaderCircle, Server, ExternalLink, Megaphone } from 'lucide-react'
+import AdsManager from './AdsManager'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
 
 type ServerRow = {
@@ -36,6 +37,7 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [showAds, setShowAds] = useState(false)
 
   const loadServers = async () => {
     if (!supabase) return
@@ -106,10 +108,12 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
 
   const updateField = (key: keyof typeof emptyForm, value: string) => setForm(current => ({ ...current, [key]: value }))
 
+  if (showAds) return <AdsManager userId={userId} onClose={() => setShowAds(false)} />
+
   return <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#0b0d12] text-slate-100">
     <header className="sticky top-0 z-10 border-b border-white/10 bg-[#0b0d12]/90 backdrop-blur"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><button onClick={onClose} className="flex items-center gap-2 text-sm text-slate-400 hover:text-white"><ArrowLeft size={17}/> กลับหน้าเว็บไซต์</button><p className="text-xs font-bold tracking-widest">OWNER DASHBOARD</p><button onClick={onClose} aria-label="ปิด" className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={18}/></button></div></header>
     <main className="mx-auto max-w-6xl px-5 py-10">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-[10px] font-bold tracking-[.22em] text-blue-400">SERVER MANAGEMENT</p><h1 className="mt-2 text-3xl font-bold">จัดการเซิร์ฟเวอร์ของคุณ</h1><p className="mt-2 text-sm text-slate-400">เพิ่ม แก้ไข และจัดการข้อมูลเมือง FiveM ที่คุณเป็นเจ้าของ</p></div><button onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold hover:bg-blue-400"><Plus size={17}/> เพิ่มเซิร์ฟเวอร์</button></div>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-[10px] font-bold tracking-[.22em] text-blue-400">SERVER MANAGEMENT</p><h1 className="mt-2 text-3xl font-bold">จัดการเซิร์ฟเวอร์ของคุณ</h1><p className="mt-2 text-sm text-slate-400">เพิ่ม แก้ไข และจัดการข้อมูลเมือง FiveM ที่คุณเป็นเจ้าของ</p></div><div className="flex flex-wrap gap-2"><button onClick={() => setShowAds(true)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-5 py-3 text-sm font-bold text-cyan-200 hover:bg-cyan-400/15"><Megaphone size={17}/> โฆษณาและโปรโมท</button><button onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold hover:bg-blue-400"><Plus size={17}/> เพิ่มเซิร์ฟเวอร์</button></div></div>
       {!isSupabaseConfigured && <p className="mt-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-200">ยังไม่ได้เชื่อมต่อ Supabase</p>}
       {error && <p role="alert" className="mt-5 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
       {notice && <p role="status" className="mt-5 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-300">{notice}</p>}
