@@ -79,9 +79,15 @@ export default function ServerCommunity({ serverId, userId, onRequireLogin }: Pr
   }
 
   return <>
-    <div className="absolute right-0 top-0 z-10 flex items-center gap-2">
-      <button onClick={() => void vote('like')} disabled={busy} aria-label="ถูกใจเซิร์ฟเวอร์" title="ถูกใจ" className={`inline-flex h-10 min-w-16 items-center justify-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${reaction === 'like' ? 'border-emerald-400/40 bg-emerald-500/20 text-emerald-200' : 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'}`}><ThumbsUp size={15}/><b>{likes.toLocaleString('th-TH')}</b></button>
-      <button onClick={() => void vote('dislike')} disabled={busy} aria-label="ไม่ถูกใจเซิร์ฟเวอร์" title="ไม่ถูกใจ" className={`inline-flex h-10 min-w-16 items-center justify-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${reaction === 'dislike' ? 'border-rose-400/40 bg-rose-500/20 text-rose-200' : 'border-rose-400/20 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'}`}><ThumbsDown size={15}/><b>{dislikes.toLocaleString('th-TH')}</b></button>
+    <div className="absolute right-0 top-0 z-10 inline-flex h-10 items-center rounded-full border border-white/[0.06] bg-[#292929] px-1.5 text-white shadow-sm">
+      <button onClick={() => void vote('like')} disabled={busy} aria-label={`ถูกใจเซิร์ฟเวอร์ มี ${likes.toLocaleString('th-TH')} ไลก์`} title="ถูกใจ" className={`inline-flex h-8 items-center gap-2 rounded-full px-3 text-xs transition hover:bg-white/[0.06] disabled:opacity-50 ${reaction === 'like' ? 'text-white' : 'text-slate-100'}`}>
+        <ThumbsUp size={19} strokeWidth={2.1} className={reaction === 'like' ? 'fill-white' : ''}/>
+        <b className="whitespace-nowrap font-medium">{likes.toLocaleString('th-TH', { notation: 'compact', maximumFractionDigits: 1 })}</b>
+      </button>
+      <span className="mx-1 h-6 w-px bg-white/20" aria-hidden="true"/>
+      <button onClick={() => void vote('dislike')} disabled={busy} aria-label={`ไม่ถูกใจเซิร์ฟเวอร์ มี ${dislikes.toLocaleString('th-TH')} ดิสไลก์`} title="ไม่ถูกใจ" className={`inline-flex h-8 w-11 items-center justify-center rounded-full transition hover:bg-white/[0.06] disabled:opacity-50 ${reaction === 'dislike' ? 'text-white' : 'text-slate-100'}`}>
+        <ThumbsDown size={19} strokeWidth={2.1} className={reaction === 'dislike' ? 'fill-white' : ''}/>
+      </button>
     </div>
     <section className="mt-7 border-t border-white/10 pt-5">
     <div className="flex items-center justify-between">
