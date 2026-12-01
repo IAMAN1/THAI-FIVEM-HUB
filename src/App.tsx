@@ -188,9 +188,9 @@ export default function App() {
             {detailsLoading ? <p className="mt-3 text-xs text-slate-500">กำลังโหลดรายละเอียด...</p> : Object.keys(serverDetails).length ? (
               <dl className="mt-3 space-y-2.5 text-xs">
                 {Object.entries(serverDetails).filter(([key, value]) => value != null && String(value).trim() !== "" && !["tags", "resources"].includes(key.toLowerCase())).slice(0, 8).map(([key, value]) => {
-                  const label = key.replace(/^sv_/, "").replace(/[_-]+/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
+                  const label = key.replace("sv_", "").replaceAll("_", " ").replaceAll("-", " ").split(" ").map(part => part ? part[0].toUpperCase() + part.slice(1) : "").join(" ");
                   const text = Array.isArray(value) ? value.join(", ") : String(value);
-                  const isUrl = /^https?:\\/\\//i.test(text);
+                  const isUrl = text.startsWith("https://") || text.startsWith("http://");
                   return <div key={key} className="flex items-start gap-2 leading-5">
                     <dt className="shrink-0 text-slate-500">{label}:</dt>
                     <dd className="min-w-0 break-words text-slate-200">{isUrl ? <a href={text} target="_blank" rel="noreferrer" className="text-blue-300 underline decoration-white/20 underline-offset-2 hover:text-blue-200">{text}</a> : text}</dd>
