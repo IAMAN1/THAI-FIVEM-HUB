@@ -27,7 +27,7 @@ type ServerDetailsResponse = {
   iconUrl?: string | null
 }
 
-const categories = ['ทั้งหมด', 'Serious RP', 'Semi Serious', 'Casual RP', 'Open World']
+const categories = ['ทั้งหมด', 'Serious RP', 'Semi Serious', 'Training', 'Open World']
 function ServerCard({ server, index, onDetails }: { server: ServerItem; index: number; onDetails: (server: ServerItem) => void }) {
   const [saved, setSaved] = useState(false)
   return <motion.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .05 }} className="group overflow-hidden rounded-2xl border border-white/[.08] bg-[#111722] transition hover:-translate-y-1 hover:border-blue-400/40 hover:shadow-[0_18px_55px_rgba(0,0,0,.3)]">
@@ -75,7 +75,7 @@ export default function App() {
   const directoryServers = liveServers
   const filtered = useMemo(() => directoryServers.filter(s => (category === 'ทั้งหมด' || s.category === category) && (s.name + s.description + s.tags.join(' ')).toLowerCase().includes(query.toLowerCase())).sort((a,b) => sort === 'คะแนนสูงสุด' ? b.rating-a.rating : sort === 'ผู้เล่นมากสุด' ? b.players-a.players : Number(b.featured)-Number(a.featured)), [directoryServers, query, category, sort])
   const navClass = (target: string) => page === target ? 'text-white' : 'text-slate-400 hover:text-white'
-  const categoryItems = [{name:'Serious RP',sub:'สวมบทบาทสมจริง',icon:ShieldCheck},{name:'Semi Serious',sub:'จริงจังแบบเป็นกันเอง',icon:Users},{name:'Casual RP',sub:'เล่นสบาย ๆ',icon:Heart},{name:'Open World',sub:'อิสระไร้ขีดจำกัด',icon:Globe2}]
+  const categoryItems = [{name:'Serious RP',sub:'สวมบทบาทสมจริง',icon:ShieldCheck},{name:'Semi Serious',sub:'จริงจังแบบเป็นกันเอง',icon:Users},{name:'Training',sub:'ฝึกฝนและทดลองระบบ',icon:Gamepad2},{name:'Open World',sub:'อิสระไร้ขีดจำกัด',icon:Globe2}]
   return <div className="min-h-screen bg-[#0b0d12] text-slate-100">
     <div className="pointer-events-none fixed inset-0 bg-grid opacity-40" />
     <header className="sticky top-0 z-40 border-b border-white/[.07] bg-[#0b0d12]/90 backdrop-blur-xl">
