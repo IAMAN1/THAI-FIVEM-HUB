@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import AuthModal from './components/AuthModal'
-import OwnerDashboard from './components/OwnerDashboard'\nimport ServerCommunity from './components/ServerCommunity'
+import OwnerDashboard from './components/OwnerDashboard'
+import ServerCommunity from './components/ServerCommunity'
 import { useAuth } from './hooks/useAuth'
 import { usePublicServers } from './hooks/usePublicServers'
 import {
