@@ -181,23 +181,32 @@ export default function App() {
             {selectedServer.description && <div className="mt-7 border-t border-white/10 pt-5"><h4 className="text-xs font-semibold text-slate-300">รายละเอียดเซิร์ฟเวอร์</h4><p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-400">{selectedServer.description}</p></div>}
           </section>
           <aside className="border-t border-white/10 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-            <div className="rounded-sm border-l-4 border-amber-400 bg-amber-400/15 px-4 py-3 text-[11px] leading-5 text-amber-100">ข้อมูลเซิร์ฟเวอร์จาก Cfx.re อาจมีความล่าช้า และข้อมูลบางส่วนขึ้นอยู่กับสิ่งที่เจ้าของเซิร์ฟเวอร์เปิดเผย</div>
-            <h4 className="mt-5 border-b border-white/10 pb-2 text-[11px] font-bold tracking-wide text-slate-200">รายละเอียด</h4>
-            <dl className="mt-3 space-y-3 text-xs">
-              <div className="flex items-start justify-between gap-3"><dt className="text-slate-500">Game type</dt><dd className="text-right text-slate-200">{selectedServer.gametype || selectedServer.category || "ไม่ระบุ"}</dd></div>
-              <div className="flex items-start justify-between gap-3"><dt className="text-slate-500">Map</dt><dd className="text-right text-slate-200">{selectedServer.mapname || "ไม่ระบุ"}</dd></div>
-              <div className="flex items-start justify-between gap-3"><dt className="text-slate-500">สถานะ</dt><dd className="text-right text-slate-200">{selectedServer.online ? "ออนไลน์" : "ออฟไลน์"}</dd></div>
-              <div className="flex items-start justify-between gap-3"><dt className="text-slate-500">ผู้เล่น</dt><dd className="text-right text-slate-200">{selectedServer.players.toLocaleString("th-TH")} / {selectedServer.maxPlayers.toLocaleString("th-TH")}</dd></div>
-            </dl>
-            {(selectedServer.discordUrl || selectedServer.websiteUrl) && <><h4 className="mt-5 border-b border-white/10 pb-2 text-[11px] font-bold tracking-wide text-slate-200">ช่องทางติดต่อ</h4><div className="mt-3 space-y-3">{selectedServer.discordUrl && <a href={selectedServer.discordUrl} target="_blank" rel="noreferrer" className="block break-all text-xs text-blue-300 underline decoration-white/20 underline-offset-2 hover:text-blue-200">Discord: {selectedServer.discordUrl}</a>}{selectedServer.websiteUrl && <a href={selectedServer.websiteUrl} target="_blank" rel="noreferrer" className="block break-all text-xs text-blue-300 underline decoration-white/20 underline-offset-2 hover:text-blue-200">เว็บไซต์: {selectedServer.websiteUrl}</a>}</div></>}
-            <h4 className="mt-5 border-b border-white/10 pb-2 text-[11px] font-bold tracking-wide text-slate-200">รายละเอียดเพิ่มเติมจาก Cfx.re</h4>
-            {detailsLoading ? <p className="mt-3 text-xs text-slate-500">กำลังโหลดข้อมูลจาก Cfx.re...</p> : Object.keys(serverDetails).length ? <dl className="mt-3 space-y-3 text-xs">{Object.entries(serverDetails).map(([key, value]) => {
-              const label = key.replace(/^sv_/, "").replace(/[_-]+/g, " ").replace(/\b\w/g, char => char.toUpperCase())
-              const text = String(value)
-              const isUrl = /^https?:\/\//i.test(text)
-              return <div key={key} className="flex items-start justify-between gap-3"><dt className="shrink-0 text-slate-500">{label}</dt><dd className="max-w-[70%] break-words text-right text-slate-200">{isUrl ? <a href={text} target="_blank" rel="noreferrer" className="text-blue-300 underline">{text}</a> : text}</dd></div>
-            })}</dl> : <p className="mt-3 text-xs text-slate-500">เซิร์ฟเวอร์นี้ไม่ได้เปิดเผยรายละเอียดเพิ่มเติมผ่าน Cfx.re</p>}
-            {selectedServer.tags.length > 0 && <><h4 className="mt-5 border-b border-white/10 pb-2 text-[11px] font-bold tracking-wide text-slate-200">Tags</h4><div className="mt-3 flex flex-wrap gap-1.5">{selectedServer.tags.map(tag => <span key={tag} className="rounded-sm bg-white/10 px-2 py-1 text-[10px] text-slate-300">{tag}</span>)}</div></>}
+            <div className="flex items-center gap-2 border-b border-white/15 pb-2">
+              <h4 className="text-[11px] font-bold tracking-wider text-slate-200">DETAILS</h4>
+              <div className="h-px flex-1 bg-white/15"/>
+            </div>
+            {detailsLoading ? <p className="mt-3 text-xs text-slate-500">กำลังโหลดรายละเอียด...</p> : Object.keys(serverDetails).length ? (
+              <dl className="mt-3 space-y-2.5 text-xs">
+                {Object.entries(serverDetails).filter(([key, value]) => value != null && String(value).trim() !== "" && !["tags", "resources"].includes(key.toLowerCase())).slice(0, 8).map(([key, value]) => {
+                  const label = key.replace(/^sv_/, "").replace(/[_-]+/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
+                  const text = Array.isArray(value) ? value.join(", ") : String(value);
+                  const isUrl = /^https?:\\/\\//i.test(text);
+                  return <div key={key} className="flex items-start gap-2 leading-5">
+                    <dt className="shrink-0 text-slate-500">{label}:</dt>
+                    <dd className="min-w-0 break-words text-slate-200">{isUrl ? <a href={text} target="_blank" rel="noreferrer" className="text-blue-300 underline decoration-white/20 underline-offset-2 hover:text-blue-200">{text}</a> : text}</dd>
+                  </div>
+                })}
+              </dl>
+            ) : <p className="mt-3 text-xs text-slate-500">ไม่มีรายละเอียดเพิ่มเติม</p>}
+            {selectedServer.tags.length > 0 && <>
+              <div className="mt-5 flex items-center gap-2 border-b border-white/15 pb-2">
+                <h4 className="text-[11px] font-bold tracking-wider text-slate-200">TAGS</h4>
+                <div className="h-px flex-1 bg-white/15"/>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 text-[11px] text-slate-400">
+                {selectedServer.tags.slice(0, 12).map(tag => <span key={tag}>◇ {tag}</span>)}
+              </div>
+            </>}
           </aside>
         </div>
       </div>
