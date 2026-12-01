@@ -10,7 +10,8 @@ type Campaign = {
 }
 type Props = { userId: string; onClose: () => void }
 const placements = [
-  { value: 'home_hero', label: 'หน้าแรก — แบนเนอร์หลัก' },
+  { value: 'home_left', label: 'หน้าแรก — พื้นที่โฆษณาด้านซ้าย' },
+  { value: 'home_right', label: 'หน้าแรก — พื้นที่โฆษณาด้านขวา' },
   { value: 'search_top', label: 'หน้าค้นหา — ด้านบนรายการ' },
   { value: 'category_top', label: 'หน้าหมวดหมู่ — ด้านบน' },
   { value: 'featured_card', label: 'การ์ดแนะนำ — Featured' },
@@ -29,7 +30,7 @@ export default function AdsManager({ userId, onClose }: Props) {
   const [notice, setNotice] = useState('')
   const [form, setForm] = useState({
     server_id: '', title: '', description: '', image_url: '', target_url: '',
-    placement: 'home_hero', starts_at: localDate(new Date()),
+    placement: 'home_left', starts_at: localDate(new Date()),
     ends_at: localDate(new Date(Date.now() + 7 * 86400000)),
   })
 
