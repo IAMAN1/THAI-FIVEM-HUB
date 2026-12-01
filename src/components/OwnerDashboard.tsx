@@ -8,6 +8,7 @@ type ServerRow = {
   slug: string
   description: string
   short_description: string | null
+  category_id: string | null
   connect_address: string | null
   website_url: string | null
   discord_url: string | null
@@ -19,11 +20,12 @@ type ServerRow = {
 
 type Props = { userId: string; onClose: () => void }
 
-const emptyForm = { name: '', description: '', short_description: '', connect_address: '', website_url: '', discord_url: '', max_players: '128' }
+const emptyForm = { name: '', description: '', short_description: '', category_id: '', connect_address: '', website_url: '', discord_url: '', max_players: '128' }
 const slugify = (value: string) => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 
 export default function OwnerDashboard({ userId, onClose }: Props) {
   const [servers, setServers] = useState<ServerRow[]>([])
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
   const [form, setForm] = useState(emptyForm)
   const [editing, setEditing] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
@@ -36,19 +38,28 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
     if (!supabase) return
     setLoading(true); setError('')
     const { data, error: queryError } = await supabase.from('servers')
-      .select('id,name,slug,description,short_description,connect_address,website_url,discord_url,max_players,visibility,verification_status,created_at')
+      .select('id,name,slug,description,short_description,category_id,connect_address,website_url,discord_url,max_players,visibility,verification_status,created_at')
       .eq('owner_id', userId).order('created_at', { ascending: false })
     if (queryError) setError(queryError.message)
     else setServers((data ?? []) as ServerRow[])
     setLoading(false)
   }
 
-  useEffect(() => { void loadServers() }, [userId])
+  useEffect(() => {
+    void loadServers()
+    const loadCategories = async () => {
+      if (!supabase) return
+      const { data, error: categoryError } = await supabase.from('server_categories').select('id,name').order('sort_order')
+      if (categoryError) setError(categoryError.message)
+      else setCategories(data ?? [])
+    }
+    void loadCategories()
+  }, [userId])
 
   const openCreate = () => { setEditing(null); setForm(emptyForm); setShowForm(true); setError(''); setNotice('') }
   const openEdit = (item: ServerRow) => {
     setEditing(item.id)
-    setForm({ name:item.name, description:item.description, short_description:item.short_description ?? '', connect_address:item.connect_address ?? '', website_url:item.website_url ?? '', discord_url:item.discord_url ?? '', max_players:String(item.max_players ?? 128) })
+    setForm({ name:item.name, description:item.description, short_description:item.short_description ?? '', category_id:item.category_id ?? '', connect_address:item.connect_address ?? '', website_url:item.website_url ?? '', discord_url:item.discord_url ?? '', max_players:String(item.max_players ?? 128) })
     setShowForm(true); setError(''); setNotice('')
   }
 
@@ -61,6 +72,7 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
       slug: slugify(form.name) || `server-${Date.now()}`,
       description: form.description.trim(),
       short_description: form.short_description.trim() || null,
+      category_id: form.category_id || null,
       connect_address: form.connect_address.trim() || null,
       website_url: form.website_url.trim() || null,
       discord_url: form.discord_url.trim() || null,
@@ -98,6 +110,7 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
       {showForm && <form onSubmit={e => void save(e)} className="mt-7 rounded-2xl border border-blue-400/20 bg-[#111722] p-5"><div className="mb-5 flex items-center justify-between"><h2 className="text-lg font-bold">{editing ? 'แก้ไขเซิร์ฟเวอร์' : 'เพิ่มเซิร์ฟเวอร์ใหม่'}</h2><button type="button" onClick={() => setShowForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={17}/></button></div>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="text-xs text-slate-400">ชื่อเซิร์ฟเวอร์ *<input required minLength={2} maxLength={80} value={form.name} onChange={e=>updateField('name',e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
+          <label className="text-xs text-slate-400">หมวดหมู่<select value={form.category_id} onChange={e=>updateField('category_id',e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"><option value="">เลือกหมวดหมู่</option>{categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
           <label className="text-xs text-slate-400">ที่อยู่ FiveM (host:port)<input value={form.connect_address} onChange={e=>updateField('connect_address',e.target.value)} placeholder="play.example.com:30120" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
           <label className="text-xs text-slate-400">คำอธิบายสั้น<input maxLength={180} value={form.short_description} onChange={e=>updateField('short_description',e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
           <label className="text-xs text-slate-400">จำนวนผู้เล่นสูงสุด<input required type="number" min="1" max="4096" value={form.max_players} onChange={e=>updateField('max_players',e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
