@@ -46,7 +46,7 @@ Copy `.env.example` to `.env.local` and fill in the public Supabase project URL 
 - [x] Owner dashboard with server create, list, edit, and delete
 - [x] Storage bucket and owner-scoped asset policies
 - [ ] Upload controls for server branding assets
-- [ ] Deployment configuration
+- [x] Cloudflare Pages deployment configuration (Git integration; dashboard setup required)
 - [ ] Trusted server-side FiveM status polling, caching, and history
 - [ ] Reviews, favorites, reports, moderation, and subscriptions
 
@@ -77,3 +77,21 @@ supabase/
 ## License
 
 MIT
+
+
+## Deploy on Cloudflare Pages (Free)
+
+Create a Pages project and connect this GitHub repository:
+
+- Framework preset: **Vite**
+- Production branch: `main`
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Root directory: `/`
+- Environment variables:
+  - `VITE_SUPABASE_URL`
+  - `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+The Vite base path is `/` for the Pages `*.pages.dev` hostname. Cloudflare builds directly from GitHub, so this deployment does not depend on GitHub Actions runners.
+
+Use the Cloudflare Free plan. Review current plan limits before enabling additional paid products.
