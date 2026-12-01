@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import AuthModal from './components/AuthModal'
 import OwnerDashboard from './components/OwnerDashboard'
@@ -15,16 +15,6 @@ type ServerItem = {
   verified: boolean; featured?: boolean; image: string; address: string; updated: string;
   online?: boolean; gametype?: string; mapname?: string; joinUrl?: string; locale?: string;
   logo: string; discordUrl: string; websiteUrl: string;
-}
-
-type ServerDetailsResponse = {
-  server?: {
-    description?: string | null
-    discord?: string | null
-    peakPlayersAllTime?: number | null
-    last24h?: { peakPlayers?: number | null; averagePlayers?: number | null } | null
-  }
-  iconUrl?: string | null
 }
 
 const categories = ['ทั้งหมด', 'Serious RP', 'Semi Serious', 'Training', 'Open World']
