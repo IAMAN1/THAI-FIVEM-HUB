@@ -14,6 +14,7 @@ type ServerRow = {
   discord_url: string | null
   logo_url: string | null
   banner_url: string | null
+  cfx_server_id: string | null
   max_players: number | null
   visibility: 'draft' | 'published' | 'suspended'
   verification_status: 'pending' | 'verified' | 'rejected'
@@ -22,7 +23,7 @@ type ServerRow = {
 
 type Props = { userId: string; onClose: () => void }
 
-const emptyForm = { name: '', description: '', short_description: '', category_id: '', connect_address: '', website_url: '', discord_url: '', logo_url: '', banner_url: '', max_players: '128' }
+const emptyForm = { name: '', description: '', short_description: '', category_id: '', connect_address: '', website_url: '', discord_url: '', logo_url: '', banner_url: '', cfx_server_id: '', max_players: '128' }
 const slugify = (value: string) => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 
 export default function OwnerDashboard({ userId, onClose }: Props) {
@@ -40,7 +41,7 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
     if (!supabase) return
     setLoading(true); setError('')
     const { data, error: queryError } = await supabase.from('servers')
-      .select('id,name,slug,description,short_description,category_id,connect_address,website_url,discord_url,logo_url,banner_url,max_players,visibility,verification_status,created_at')
+      .select('id,name,slug,description,short_description,category_id,connect_address,website_url,discord_url,logo_url,banner_url,cfx_server_id,max_players,visibility,verification_status,created_at')
       .eq('owner_id', userId).order('created_at', { ascending: false })
     if (queryError) setError(queryError.message)
     else setServers((data ?? []) as ServerRow[])
@@ -61,7 +62,7 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
   const openCreate = () => { setEditing(null); setForm(emptyForm); setShowForm(true); setError(''); setNotice('') }
   const openEdit = (item: ServerRow) => {
     setEditing(item.id)
-    setForm({ name:item.name, description:item.description, short_description:item.short_description ?? '', category_id:item.category_id ?? '', connect_address:item.connect_address ?? '', website_url:item.website_url ?? '', discord_url:item.discord_url ?? '', logo_url:item.logo_url ?? '', banner_url:item.banner_url ?? '', max_players:String(item.max_players ?? 128) })
+    setForm({ name:item.name, description:item.description, short_description:item.short_description ?? '', category_id:item.category_id ?? '', connect_address:item.connect_address ?? '', website_url:item.website_url ?? '', discord_url:item.discord_url ?? '', logo_url:item.logo_url ?? '', banner_url:item.banner_url ?? '', cfx_server_id:item.cfx_server_id ?? '', max_players:String(item.max_players ?? 128) })
     setShowForm(true); setError(''); setNotice('')
   }
 
@@ -80,6 +81,7 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
       discord_url: form.discord_url.trim() || null,
       logo_url: form.logo_url.trim() || null,
       banner_url: form.banner_url.trim() || null,
+      cfx_server_id: form.cfx_server_id.trim() || null,
       max_players: Number(form.max_players),
       ...(editing ? {} : { owner_id: userId, visibility: 'draft' as const }),
     }
@@ -121,6 +123,7 @@ export default function OwnerDashboard({ userId, onClose }: Props) {
           <label className="text-xs text-slate-400">เว็บไซต์<input type="url" value={form.website_url} onChange={e=>updateField('website_url',e.target.value)} placeholder="https://" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
           <label className="text-xs text-slate-400">Discord Invite URL<input type="url" value={form.discord_url} onChange={e=>updateField('discord_url',e.target.value)} placeholder="https://discord.gg/..." className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
           <label className="text-xs text-slate-400">Logo URL<input type="url" value={form.logo_url} onChange={e=>updateField('logo_url',e.target.value)} placeholder="https://example.com/logo.png" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
+          <label className="text-xs text-slate-400">CFX Server ID<input value={form.cfx_server_id} onChange={e=>updateField('cfx_server_id',e.target.value)} placeholder="เช่น leevq7j (จาก cfx.re/join/ID)" pattern="[A-Za-z0-9]{3,32}" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
           <label className="text-xs text-slate-400">Banner URL<input type="url" value={form.banner_url} onChange={e=>updateField('banner_url',e.target.value)} placeholder="https://example.com/banner.jpg" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
         </div>
         <label className="mt-4 block text-xs text-slate-400">รายละเอียดเซิร์ฟเวอร์ *<textarea required minLength={10} maxLength={5000} rows={4} value={form.description} onChange={e=>updateField('description',e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
