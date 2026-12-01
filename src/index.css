@@ -1,0 +1,4 @@
+@import "tailwindcss";
+:root{font-family:'IBM Plex Sans Thai',sans-serif;color:#f4f6fb;background:#0b0d12;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}::selection{background:rgba(49,133,255,.35);color:white}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#0b0d12}::-webkit-scrollbar-thumb{background:#293345;border-radius:8px}
+.bg-grid{background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:42px 42px}
