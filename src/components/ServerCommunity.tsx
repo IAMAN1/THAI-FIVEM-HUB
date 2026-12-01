@@ -78,15 +78,15 @@ export default function ServerCommunity({ serverId, userId, onRequireLogin }: Pr
     setBusy(false)
   }
 
-  return <section className="mt-7 border-t border-white/10 pt-5">
+  return <>
+    <div className="absolute right-0 top-0 z-10 flex items-center gap-2">
+      <button onClick={() => void vote('like')} disabled={busy} aria-label="ถูกใจเซิร์ฟเวอร์" title="ถูกใจ" className={`inline-flex h-10 min-w-16 items-center justify-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${reaction === 'like' ? 'border-emerald-400/40 bg-emerald-500/20 text-emerald-200' : 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'}`}><ThumbsUp size={15}/><b>{likes.toLocaleString('th-TH')}</b></button>
+      <button onClick={() => void vote('dislike')} disabled={busy} aria-label="ไม่ถูกใจเซิร์ฟเวอร์" title="ไม่ถูกใจ" className={`inline-flex h-10 min-w-16 items-center justify-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${reaction === 'dislike' ? 'border-rose-400/40 bg-rose-500/20 text-rose-200' : 'border-rose-400/20 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'}`}><ThumbsDown size={15}/><b>{dislikes.toLocaleString('th-TH')}</b></button>
+    </div>
+    <section className="mt-7 border-t border-white/10 pt-5">
     <div className="flex items-center justify-between">
       <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-200"><MessageSquare size={16} className="text-blue-400"/> ความคิดเห็นจากชุมชน</h4>
       <span className="text-[11px] text-slate-500">{commentCount.toLocaleString('th-TH')} ความคิดเห็น</span>
-    </div>
-    <div className="mt-4 flex flex-wrap items-center gap-2">
-      <button onClick={() => void vote('like')} disabled={busy} className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-xs ${reaction === 'like' ? 'border-blue-400/50 bg-blue-500/15 text-blue-300' : 'border-white/10 text-slate-300 hover:bg-white/5'}`}><ThumbsUp size={14}/> Like <b>{likes.toLocaleString('th-TH')}</b></button>
-      <button onClick={() => void vote('dislike')} disabled={busy} className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-xs ${reaction === 'dislike' ? 'border-rose-400/50 bg-rose-500/15 text-rose-300' : 'border-white/10 text-slate-300 hover:bg-white/5'}`}><ThumbsDown size={14}/> Dislike <b>{dislikes.toLocaleString('th-TH')}</b></button>
-      {!userId && <button onClick={onRequireLogin} className="text-[11px] text-blue-300">เข้าสู่ระบบเพื่อกด Like / Dislike</button>}
     </div>
     <form onSubmit={submit} className="mt-4 flex gap-2">
       <input value={draft} onChange={e => setDraft(e.target.value)} maxLength={1000} placeholder={userId ? 'เขียนความคิดเห็น...' : 'เข้าสู่ระบบก่อนเพื่อแสดงความคิดเห็น'} disabled={!userId || busy} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-3 text-xs text-white outline-none placeholder:text-slate-600 disabled:opacity-60"/>
@@ -105,5 +105,6 @@ export default function ServerCommunity({ serverId, userId, onRequireLogin }: Pr
       </article>) : <p className="py-5 text-center text-xs text-slate-500">ยังไม่มีความคิดเห็น</p>}
     </div>
     {commentCount > comments.length && <p className="mt-3 text-center text-[10px] text-slate-600">แสดง 50 ความคิดเห็นล่าสุดจาก {commentCount.toLocaleString('th-TH')} รายการ</p>}
-  </section>
+    </section>
+  </>
 }
