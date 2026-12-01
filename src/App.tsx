@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import AuthModal from './components/AuthModal'
-import OwnerDashboard from './components/OwnerDashboard'
+import OwnerDashboard from './components/OwnerDashboard'\nimport ServerCommunity from './components/ServerCommunity'
 import { useAuth } from './hooks/useAuth'
 import { usePublicServers } from './hooks/usePublicServers'
 import {
@@ -36,7 +36,7 @@ function ServerCard({ server, index, onDetails }: { server: ServerItem; index: n
       <p className="min-h-[42px] text-sm leading-6 text-slate-400">{server.description}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">{server.tags.map(tag => <span key={tag} className="rounded-md border border-white/[.07] bg-white/[.035] px-2 py-1 text-[10px] text-slate-400">{tag}</span>)}</div>
       <div className="mt-4 flex items-center justify-between border-t border-white/[.07] pt-3">
-        <span className="text-xs text-slate-400">CFX ID: <b className="text-slate-200">{server.id}</b></span>
+        
         <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400"><span className="h-2 w-2 rounded-full bg-emerald-400"/>{server.online ? 'ออนไลน์' : 'ออฟไลน์'}</span>
       </div>
       <div className="mt-3 flex items-center justify-between">
@@ -178,7 +178,7 @@ export default function App() {
                 <a href={selectedServer.joinUrl || ("https://cfx.re/join/" + selectedServer.id)} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-w-36 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-500/20 px-6 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30">Connect <ArrowUpRight size={13} className="ml-1"/></a>
               </div>
             </div>
-            {selectedServer.description && <div className="mt-7 border-t border-white/10 pt-5"><h4 className="text-xs font-semibold text-slate-300">รายละเอียดเซิร์ฟเวอร์</h4><p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-400">{selectedServer.description}</p></div>}
+            {selectedServer.description && <div className="mt-7 border-t border-white/10 pt-5"><h4 className="text-xs font-semibold text-slate-300">รายละเอียดเซิร์ฟเวอร์</h4><p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-400">{selectedServer.description}</p></div>}\n            <ServerCommunity serverId={selectedServer.dbId} userId={user?.id} onRequireLogin={() => setShowAuth(true)}/>
           </section>
           <aside className="border-t border-white/10 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
             <div className="flex items-center gap-2 border-b border-white/15 pb-2">
