@@ -110,7 +110,7 @@ async function fetchServers(query: string, offset: number) {
         reviews: 0,
         verified: row.verification_status === 'verified',
         featured: row.is_featured,
-        image: owner?.banner_url || row.banner_url || '',
+        image: owner?.banner_url || row.banner_url || row.logo_url || '',
         logo: owner?.logo_url || row.logo_url || '',
         address: row.connect_address || '',
         updated: row.last_synced_at || '',
