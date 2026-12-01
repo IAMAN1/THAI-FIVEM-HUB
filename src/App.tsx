@@ -57,7 +57,7 @@ export default function App() {
   const [showAuth, setShowAuth] = useState(false)
   const [showDashboard, setShowDashboard] = useState(false)
   const { user, profile, signOut } = useAuth()
-  const { servers: liveServers, loading: serversLoading, error: serversError } = usePublicServers()
+  const { servers: liveServers, loading: serversLoading, loadingMore, error: serversError, total: serverTotal, hasMore, loadMore } = usePublicServers(query)
   const directoryServers = liveServers
   const filtered = useMemo(() => directoryServers.filter(s => (category === 'ทั้งหมด' || s.category === category) && (s.name + s.description + s.tags.join(' ')).toLowerCase().includes(query.toLowerCase())).sort((a,b) => sort === 'คะแนนสูงสุด' ? b.rating-a.rating : sort === 'ผู้เล่นมากสุด' ? b.players-a.players : Number(b.featured)-Number(a.featured)), [directoryServers, query, category, sort])
   const navClass = (target: string) => page === target ? 'text-white' : 'text-slate-400 hover:text-white'
@@ -106,8 +106,9 @@ export default function App() {
           <select value={category} onChange={e=>setCategory(e.target.value)} className="rounded-lg border border-white/10 bg-[#0b0d12] px-4 py-3 text-sm text-slate-200"><option>ทั้งหมด</option>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select>
           <select value={sort} onChange={e=>setSort(e.target.value)} className="rounded-lg border border-white/10 bg-[#0b0d12] px-4 py-3 text-sm text-slate-200"><option>แนะนำ</option><option>คะแนนสูงสุด</option><option>ผู้เล่นมากสุด</option></select>
         </div>
-        <div className="mt-5 flex items-center justify-between"><p className="text-xs text-slate-500">{'LIVE CFX LIST · '}พบ {filtered.length} เซิร์ฟเวอร์</p><a href="/categories" className="text-xs text-blue-400 hover:text-blue-300">ดูหมวดหมู่ทั้งหมด <ChevronRight size={13} className="inline"/></a></div>
+        <div className="mt-5 flex items-center justify-between"><p className="text-xs text-slate-500">{'LIVE CFX LIST · '}แสดง {filtered.length.toLocaleString('th-TH')} จาก {serverTotal.toLocaleString('th-TH')} เซิร์ฟเวอร์</p><a href="/categories" className="text-xs text-blue-400 hover:text-blue-300">ดูหมวดหมู่ทั้งหมด <ChevronRight size={13} className="inline"/></a></div>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((s,i)=><ServerCard key={s.id} server={s} index={i} onDetails={setSelectedServer}/>)}</div>
+        {hasMore && !serversLoading && <div className="mt-8 text-center"><button onClick={() => void loadMore()} disabled={loadingMore} className="rounded-xl border border-blue-400/30 px-6 py-3 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/10 disabled:opacity-50">{loadingMore ? "กำลังโหลด..." : "โหลดเซิร์ฟเวอร์เพิ่มเติม"}</button></div>}
         {serversLoading && <p className="py-12 text-center text-sm text-slate-400">กำลังโหลดรายการเซิร์ฟเวอร์จาก Cfx.re…</p>}
         {serversError && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300">โหลดข้อมูลเซิร์ฟเวอร์ไม่สำเร็จ: {serversError}</p>}
         {filtered.length===0 && !serversLoading && <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center"><Search size={28} className="mx-auto text-slate-600"/><p className="mt-3 text-sm text-slate-300">ไม่พบเซิร์ฟเวอร์ที่ตรงกับการค้นหา</p><button onClick={()=>{setQuery('');setCategory('ทั้งหมด')}} className="mt-3 text-xs text-blue-400">ล้างตัวกรอง</button></div>}
