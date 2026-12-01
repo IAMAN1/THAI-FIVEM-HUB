@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { X, ArrowUpRight, Megaphone } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
-type PopupRow = { id:string; title:string; message:string; image_url:string|null; button_text:string|null; button_url:string|null }
+type PopupRow = { id:string; title:string|null; message:string|null; image_url:string|null; button_text:string|null; button_url:string|null }
 
 export default function SitePopup() {
   const [popup,setPopup] = useState<PopupRow|null>(null)
@@ -33,9 +33,9 @@ export default function SitePopup() {
   },[popup,closed])
   if (!popup || closed) return null
   return <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md" onMouseDown={e=>{if(e.target===e.currentTarget)setClosed(true)}}>
-    <section role="dialog" aria-modal="true" aria-labelledby="site-popup-title" className="relative my-auto w-full max-w-xl overflow-hidden rounded-3xl border border-blue-300/20 bg-[#101827] shadow-[0_30px_100px_rgba(0,0,0,.65)]">
+    <section role="dialog" aria-modal="true" aria-labelledby={popup.title ? 'site-popup-title' : undefined} className={`relative my-auto w-full overflow-hidden rounded-3xl border border-blue-300/20 bg-[#101827] shadow-[0_30px_100px_rgba(0,0,0,.65)] ${popup.image_url && !popup.title && !popup.message && !popup.button_text ? 'max-w-4xl bg-black' : 'max-w-xl'}`}>
       <button onClick={()=>setClosed(true)} aria-label="ปิดประกาศ" className="absolute right-3 top-3 z-10 rounded-full border border-white/15 bg-black/50 p-2 text-white backdrop-blur transition hover:bg-white/15"><X size={18}/></button>
-      {popup.image_url ? <img src={popup.image_url} alt="" className="max-h-[46vh] w-full object-cover"/> : <div className="flex h-36 items-center justify-center bg-gradient-to-br from-blue-600/30 via-[#132c51] to-cyan-500/10"><Megaphone size={46} className="text-blue-300"/></div>}
+      {popup.image_url ? <img src={popup.image_url} alt={popup.title || 'ประกาศจาก THAI FIVEM HUB'} className={`w-full ${!popup.title && !popup.message && !popup.button_text ? 'max-h-[82vh] object-contain' : 'max-h-[46vh] object-cover'}`}/> : <div className="flex h-36 items-center justify-center bg-gradient-to-br from-blue-600/30 via-[#132c51] to-cyan-500/10"><Megaphone size={46} className="text-blue-300"/></div>}
       <div className="p-6 sm:p-8">
         <p className="text-[10px] font-bold tracking-[.24em] text-cyan-300">THAI FIVEM HUB · ANNOUNCEMENT</p>
         <h2 id="site-popup-title" className="mt-3 whitespace-pre-wrap text-2xl font-extrabold leading-tight text-white sm:text-3xl">{popup.title}</h2>
