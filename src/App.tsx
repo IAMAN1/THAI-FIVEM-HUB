@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import AuthModal from './components/AuthModal'
 import OwnerDashboard from './components/OwnerDashboard'
@@ -56,6 +56,26 @@ export default function App() {
   const [sort, setSort] = useState('แนะนำ')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [selectedServer, setSelectedServer] = useState<ServerItem | null>(null)
+  const [serverDetails, setServerDetails] = useState<Record<string, unknown>>({})
+  const [detailsLoading, setDetailsLoading] = useState(false)
+  useEffect(() => {
+    let active = true
+    if (!selectedServer) {
+      setServerDetails({})
+      return
+    }
+    setDetailsLoading(true)
+    const baseUrl = import.meta.env.VITE_SUPABASE_URL
+    const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    fetch(`${baseUrl}/functions/v1/fivem-directory?id=${encodeURIComponent(String(selectedServer.id))}`, {
+      headers: apiKey ? { apikey: apiKey } : {},
+    })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("โหลดรายละเอียดจาก Cfx.re ไม่สำเร็จ")))
+      .then(data => { if (active) setServerDetails(data.publicDetails || {}) })
+      .catch(() => { if (active) setServerDetails({}) })
+      .finally(() => { if (active) setDetailsLoading(false) })
+    return () => { active = false }
+  }, [selectedServer])
   const [showAuth, setShowAuth] = useState(false)
   const [showDashboard, setShowDashboard] = useState(false)
   const { user, profile, signOut } = useAuth()
@@ -170,6 +190,13 @@ export default function App() {
               <div className="flex items-start justify-between gap-3"><dt className="text-slate-500">ผู้เล่น</dt><dd className="text-right text-slate-200">{selectedServer.players.toLocaleString("th-TH")} / {selectedServer.maxPlayers.toLocaleString("th-TH")}</dd></div>
             </dl>
             {(selectedServer.discordUrl || selectedServer.websiteUrl) && <><h4 className="mt-5 border-b border-white/10 pb-2 text-[11px] font-bold tracking-wide text-slate-200">ช่องทางติดต่อ</h4><div className="mt-3 space-y-3">{selectedServer.discordUrl && <a href={selectedServer.discordUrl} target="_blank" rel="noreferrer" className="block break-all text-xs text-blue-300 underline decoration-white/20 underline-offset-2 hover:text-blue-200">Discord: {selectedServer.discordUrl}</a>}{selectedServer.websiteUrl && <a href={selectedServer.websiteUrl} target="_blank" rel="noreferrer" className="block break-all text-xs text-blue-300 underline decoration-white/20 underline-offset-2 hover:text-blue-200">เว็บไซต์: {selectedServer.websiteUrl}</a>}</div></>}
+            <h4 className="mt-5 border-b border-white/10 pb-2 text-[11px] font-bold tracking-wide text-slate-200">รายละเอียดเพิ่มเติมจาก Cfx.re</h4>
+            {detailsLoading ? <p className="mt-3 text-xs text-slate-500">กำลังโหลดข้อมูลจาก Cfx.re...</p> : Object.keys(serverDetails).length ? <dl className="mt-3 space-y-3 text-xs">{Object.entries(serverDetails).map(([key, value]) => {
+              const label = key.replace(/^sv_/, "").replace(/[_-]+/g, " ").replace(/\b\w/g, char => char.toUpperCase())
+              const text = String(value)
+              const isUrl = /^https?:\/\//i.test(text)
+              return <div key={key} className="flex items-start justify-between gap-3"><dt className="shrink-0 text-slate-500">{label}</dt><dd className="max-w-[70%] break-words text-right text-slate-200">{isUrl ? <a href={text} target="_blank" rel="noreferrer" className="text-blue-300 underline">{text}</a> : text}</dd></div>
+            })}</dl> : <p className="mt-3 text-xs text-slate-500">เซิร์ฟเวอร์นี้ไม่ได้เปิดเผยรายละเอียดเพิ่มเติมผ่าน Cfx.re</p>}
             {selectedServer.tags.length > 0 && <><h4 className="mt-5 border-b border-white/10 pb-2 text-[11px] font-bold tracking-wide text-slate-200">Tags</h4><div className="mt-3 flex flex-wrap gap-1.5">{selectedServer.tags.map(tag => <span key={tag} className="rounded-sm bg-white/10 px-2 py-1 text-[10px] text-slate-300">{tag}</span>)}</div></>}
           </aside>
         </div>
