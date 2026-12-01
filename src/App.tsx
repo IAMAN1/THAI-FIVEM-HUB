@@ -148,7 +148,7 @@ export default function App() {
       </section>}
     </main>
     {selectedServer && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6" onClick={() => setSelectedServer(null)}>
-      <div role="dialog" aria-modal="true" aria-label={selectedServer.name} onClick={e => e.stopPropagation()} className="w-full max-w-6xl overflow-hidden rounded-xl border border-white/10 bg-[#151515] text-slate-100 shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label={selectedServer.name} onClick={e => e.stopPropagation()} className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-white/10 bg-[#151515] text-slate-100 shadow-2xl">
         <div className="flex h-12 items-center gap-3 bg-[#202a2d] px-4">
           <button onClick={() => setSelectedServer(null)} aria-label="ย้อนกลับ" className="rounded-md bg-black/30 p-2 text-slate-200 transition hover:bg-black/50"><ChevronRight size={16} className="rotate-180"/></button>
           <h2 className="truncate text-sm font-bold tracking-wide">{selectedServer.name}</h2>
@@ -158,7 +158,7 @@ export default function App() {
           {(selectedServer.image || selectedServer.logo) && <img src={selectedServer.image || selectedServer.logo} alt={selectedServer.name + " banner"} className="h-full w-full object-cover"/>}
           <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-black/10"/>
         </div>
-        <div className="grid gap-6 bg-[#151515] p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#151515]"><div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
           <section className="min-w-0">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               {selectedServer.logo && <img src={selectedServer.logo} alt={selectedServer.name + " logo"} className="h-20 w-20 shrink-0 rounded-md border border-white/10 bg-black/30 object-contain p-1"/>}
@@ -208,7 +208,7 @@ export default function App() {
               </div>
             </>}
           </aside>
-        </div>
+        </div></div>
       </div>
     </div>}
     {showAuth && <AuthModal onClose={() => setShowAuth(false)}/>}
