@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
+import AuthModal from './components/AuthModal'
+import OwnerDashboard from './components/OwnerDashboard'
+import { useAuth } from './hooks/useAuth'
 import {
   Search, SlidersHorizontal, ChevronDown, ArrowUpRight, Users, Star, ShieldCheck,
   Gamepad2, Menu, X, Zap, Heart, Globe2, Plus, Server, Sparkles, ChevronRight
@@ -55,6 +58,9 @@ export default function App() {
   const [sort, setSort] = useState('แนะนำ')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [selectedServer, setSelectedServer] = useState<ServerItem | null>(null)
+  const [showAuth, setShowAuth] = useState(false)
+  const [showDashboard, setShowDashboard] = useState(false)
+  const { user, profile, signOut } = useAuth()
   const filtered = useMemo(() => sampleServers.filter(s => (category === 'ทั้งหมด' || s.category === category) && (s.name + s.description + s.tags.join(' ')).toLowerCase().includes(query.toLowerCase())).sort((a,b) => sort === 'คะแนนสูงสุด' ? b.rating-a.rating : sort === 'ผู้เล่นมากสุด' ? b.players-a.players : Number(b.featured)-Number(a.featured)), [query, category, sort])
   return <div className="min-h-screen bg-[#0b0d12] text-slate-100">
     <div className="pointer-events-none fixed inset-0 bg-grid opacity-40" />
@@ -62,9 +68,9 @@ export default function App() {
       <div className="relative mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
         <a href="#" className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500 shadow-lg shadow-blue-500/20"><Gamepad2 size={22}/></div><div><p className="text-[15px] font-extrabold tracking-[.12em]">THAI <span className="text-blue-400">FIVEM</span> HUB</p><p className="text-[9px] tracking-[.22em] text-slate-500">THAILAND SERVER DIRECTORY</p></div></a>
         <nav className="hidden items-center gap-8 text-sm text-slate-400 md:flex"><a className="text-white transition hover:text-blue-300" href="#servers">ค้นหาเซิร์ฟเวอร์</a><a className="transition hover:text-white" href="#categories">หมวดหมู่</a><a className="transition hover:text-white" href="#about">เกี่ยวกับเรา</a></nav>
-        <div className="hidden items-center gap-3 md:flex"><button className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:text-white">เข้าสู่ระบบ</button><button className="rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/15 hover:bg-blue-400"><Plus size={15} className="mr-1 inline"/> เพิ่มเซิร์ฟเวอร์</button></div>
+        <div className="hidden items-center gap-3 md:flex">{user ? <><span className="max-w-[150px] truncate text-xs text-slate-400">{profile?.display_name || user.email}</span><button onClick={() => setShowDashboard(true)} className="rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-400"><Plus size={15} className="mr-1 inline"/> จัดการเซิร์ฟเวอร์</button><button onClick={() => void signOut()} className="rounded-lg px-3 py-2 text-xs text-slate-400 hover:text-white">ออกจากระบบ</button></> : <><button onClick={() => setShowAuth(true)} className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:text-white">เข้าสู่ระบบ</button><button onClick={() => setShowAuth(true)} className="rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/15 hover:bg-blue-400"><Plus size={15} className="mr-1 inline"/> เพิ่มเซิร์ฟเวอร์</button></>}</div>
         <button onClick={() => setMobileMenu(!mobileMenu)} className="rounded-lg border border-white/10 p-2 md:hidden">{mobileMenu ? <X/> : <Menu/>}</button>
-        {mobileMenu && <div className="absolute left-0 right-0 top-[71px] border-b border-white/10 bg-[#101722] p-5 md:hidden"><a href="#servers" onClick={() => setMobileMenu(false)} className="block py-3 text-sm">ค้นหาเซิร์ฟเวอร์</a><a href="#categories" onClick={() => setMobileMenu(false)} className="block py-3 text-sm">หมวดหมู่</a><button className="mt-2 w-full rounded-lg bg-blue-500 py-3 text-sm font-semibold">เพิ่มเซิร์ฟเวอร์</button></div>}
+        {mobileMenu && <div className="absolute left-0 right-0 top-[71px] border-b border-white/10 bg-[#101722] p-5 md:hidden"><a href="#servers" onClick={() => setMobileMenu(false)} className="block py-3 text-sm">ค้นหาเซิร์ฟเวอร์</a><a href="#categories" onClick={() => setMobileMenu(false)} className="block py-3 text-sm">หมวดหมู่</a><button onClick={() => {setMobileMenu(false); user ? setShowDashboard(true) : setShowAuth(true)}} className="mt-2 w-full rounded-lg bg-blue-500 py-3 text-sm font-semibold">{user ? "จัดการเซิร์ฟเวอร์" : "เข้าสู่ระบบ / เพิ่มเซิร์ฟเวอร์"}</button></div>}
       </div>
     </header>
     <main className="relative">
@@ -99,7 +105,7 @@ export default function App() {
         {filtered.length===0 && <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center"><Search size={28} className="mx-auto text-slate-600"/><p className="mt-3 text-sm text-slate-300">ไม่พบเซิร์ฟเวอร์ที่ตรงกับการค้นหา</p><button onClick={()=>{setQuery('');setCategory('ทั้งหมด')}} className="mt-3 text-xs text-blue-400">ล้างตัวกรอง</button></div>}
         <div className="mt-8 flex justify-center"><button className="rounded-xl border border-white/10 px-6 py-3 text-xs font-medium text-slate-300 transition hover:border-blue-400/40 hover:text-white">ดูเซิร์ฟเวอร์ทั้งหมด <ChevronRight size={14} className="ml-1 inline"/></button></div>
       </section>
-      <section id="about" className="border-y border-white/[.06] bg-[#0e131c]"><div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-5 py-12 text-center sm:flex-row sm:text-left lg:px-8"><div><div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-blue-400"><Zap size={14}/> FOR SERVER OWNERS</div><h2 className="mt-2 text-2xl font-bold">มีเซิร์ฟเวอร์ FiveM เป็นของคุณเอง?</h2><p className="mt-2 max-w-xl text-sm text-slate-400">เพิ่มเมืองของคุณเข้าสู่ไดเรกทอรี ให้ผู้เล่นค้นพบและเติบโตไปพร้อมกับคอมมูนิตี้</p></div><button className="shrink-0 rounded-xl bg-blue-500 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-400">ลงทะเบียนเซิร์ฟเวอร์ <ArrowUpRight size={15} className="ml-1 inline"/></button></div></section>
+      <section id="about" className="border-y border-white/[.06] bg-[#0e131c]"><div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-5 py-12 text-center sm:flex-row sm:text-left lg:px-8"><div><div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-blue-400"><Zap size={14}/> FOR SERVER OWNERS</div><h2 className="mt-2 text-2xl font-bold">มีเซิร์ฟเวอร์ FiveM เป็นของคุณเอง?</h2><p className="mt-2 max-w-xl text-sm text-slate-400">เพิ่มเมืองของคุณเข้าสู่ไดเรกทอรี ให้ผู้เล่นค้นพบและเติบโตไปพร้อมกับคอมมูนิตี้</p></div><button onClick={() => user ? setShowDashboard(true) : setShowAuth(true)} className="shrink-0 rounded-xl bg-blue-500 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-400">{user ? "จัดการเซิร์ฟเวอร์" : "ลงทะเบียนเซิร์ฟเวอร์"} <ArrowUpRight size={15} className="ml-1 inline"/></button></div></section>
     </main>
     {selectedServer && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => setSelectedServer(null)}>
       <div role="dialog" aria-modal="true" aria-label={selectedServer.name} onClick={e => e.stopPropagation()} className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#111722] shadow-2xl">
@@ -107,6 +113,8 @@ export default function App() {
         <div className="p-5"><span className="rounded-md border border-amber-400/20 bg-amber-400/[.06] px-2 py-1 text-[10px] font-semibold text-amber-300">DEMO SERVER PROFILE</span><p className="mt-4 text-sm leading-7 text-slate-300">{selectedServer.description}</p><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">ประเภทเซิร์ฟเวอร์</p><p className="mt-1 text-sm font-semibold">{selectedServer.category}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">คะแนนตัวอย่าง</p><p className="mt-1 text-sm font-semibold text-amber-300">★ {selectedServer.rating.toFixed(1)} / 5</p></div></div><p className="mt-4 text-xs leading-6 text-slate-500">ข้อมูลนี้เป็นข้อมูลตัวอย่างเพื่อแสดงรูปแบบหน้าโปรไฟล์ ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์จริงหรือระบบตรวจสอบ Cfx.re</p><button onClick={() => setSelectedServer(null)} className="mt-4 w-full rounded-lg bg-blue-500 py-3 text-sm font-semibold hover:bg-blue-400">ปิดรายละเอียด</button></div>
       </div>
     </div>}
+    {showAuth && <AuthModal onClose={() => setShowAuth(false)}/>}
+    {showDashboard && user && <OwnerDashboard userId={user.id} onClose={() => setShowDashboard(false)}/>}
     <footer className="relative mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-7 text-center sm:flex-row sm:text-left lg:px-8"><div className="flex items-center gap-2"><Gamepad2 size={18} className="text-blue-400"/><span className="text-xs font-bold tracking-widest">THAI FIVEM HUB</span></div><p className="text-[10px] text-slate-600">© {new Date().getFullYear()} THAI FIVEM HUB. Community-driven FiveM directory.</p><p className="text-[10px] text-slate-600">ไม่เกี่ยวข้องหรือได้รับการรับรองจาก Cfx.re / Rockstar Games</p></footer>
   </div>
 }
