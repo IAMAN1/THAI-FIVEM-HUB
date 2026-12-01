@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
 
 export type DirectoryServer = {
   id: string
@@ -21,6 +22,9 @@ export type DirectoryServer = {
   mapname: string
   joinUrl: string
   locale: string
+  logo: string
+  discordUrl: string
+  websiteUrl: string
 }
 
 type FiveMServer = {
@@ -73,7 +77,10 @@ function mapServer(server: FiveMServer, updatedAt: string): DirectoryServer {
     reviews: 0,
     verified: false,
     featured: false,
-    image: server.iconUrl || '',
+    image: '',
+    logo: server.iconUrl || '',
+    discordUrl: '',
+    websiteUrl: '',
     address: server.connect?.endpoint || '',
     updated: updatedAt,
     online: server.online,
@@ -93,8 +100,29 @@ async function fetchServers(query: string, offset: number) {
   const payload = await response.json() as FiveMListResponse
   if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`)
   const updatedAt = payload.data?.updatedAt || ''
+  let mediaRows: Array<{ cfx_server_id: string | null; logo_url: string | null; banner_url: string | null; short_description: string | null; description: string | null; discord_url: string | null; website_url: string | null }> = []
+  if (supabase) {
+    const { data } = await supabase
+      .from('servers')
+      .select('cfx_server_id,logo_url,banner_url,short_description,description,discord_url,website_url')
+      .eq('visibility', 'published')
+      .not('cfx_server_id', 'is', null)
+    mediaRows = (data || []) as typeof mediaRows
+  }
+  const mediaById = new Map(mediaRows.map(row => [row.cfx_server_id, row]))
   return {
-    servers: (payload.servers || []).map(server => mapServer(server, updatedAt)),
+    servers: (payload.servers || []).map(server => {
+      const mapped = mapServer(server, updatedAt)
+      const media = mediaById.get(server.id)
+      return {
+        ...mapped,
+        image: media?.banner_url || '',
+        logo: media?.logo_url || mapped.logo,
+        description: media?.short_description || media?.description || mapped.description,
+        discordUrl: media?.discord_url || '',
+        websiteUrl: media?.website_url || '',
+      }
+    }),
     total: payload.total || 0,
     updatedAt,
   }
