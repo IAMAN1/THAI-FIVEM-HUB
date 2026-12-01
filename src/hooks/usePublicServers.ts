@@ -40,6 +40,7 @@ type ServerDbRow = {
   is_online: boolean
   country_code: string | null
   game_type: string | null
+  game_name: string | null
   map_name: string | null
   tags: string[] | null
   logo_url: string | null
@@ -53,7 +54,7 @@ type ServerDbRow = {
 }
 
 const PAGE_SIZE = 50
-const DIRECTORY_FIELDS = 'id,name,description,short_description,cfx_server_id,connect_address,max_players,players_online,is_online,country_code,game_type,map_name,tags,logo_url,banner_url,discord_url,website_url,verification_status,is_featured,last_synced_at,source'
+const DIRECTORY_FIELDS = 'id,name,description,short_description,cfx_server_id,connect_address,max_players,players_online,is_online,country_code,game_type,game_name,map_name,tags,logo_url,banner_url,discord_url,website_url,verification_status,is_featured,last_synced_at,source'
 
 function inferCategory(gametype: string, tags: string[]) {
   const text = (gametype + ' ' + tags.join(' ')).toLowerCase()
@@ -71,6 +72,7 @@ async function fetchServers(query: string, offset: number) {
     .select(DIRECTORY_FIELDS, { count: 'exact' })
     .eq('source', 'cfx')
     .eq('visibility', 'published')
+    .eq('game_name', 'gta5')
     .order('players_online', { ascending: false })
     .range(offset, offset + PAGE_SIZE - 1)
 
