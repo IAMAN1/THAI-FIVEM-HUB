@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import AuthModal from './components/AuthModal'
 import OwnerDashboard from './components/OwnerDashboard'
 import ServerCommunity from './components/ServerCommunity'
+import AdSlot from './components/AdSlot'
 import { useAuth } from './hooks/useAuth'
 import { usePublicServers } from './hooks/usePublicServers'
 import {
@@ -108,7 +109,7 @@ export default function App() {
       </div>
     </header>
     <main className="relative min-h-[65vh]">
-      {page === 'home' && <section className="relative flex min-h-[calc(100vh-150px)] items-center justify-center overflow-hidden border-b border-white/[.06] px-5 py-20 text-center">
+      {page === 'home' && <><div className="mx-auto max-w-6xl px-5 pt-6 lg:px-8"><AdSlot placement="home_hero"/></div><section className="relative flex min-h-[calc(100vh-150px)] items-center justify-center overflow-hidden border-b border-white/[.06] px-5 py-20 text-center">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(37,99,235,.25),transparent_55%)]"/>
         <div className="absolute -right-32 top-8 h-96 w-96 rounded-full bg-blue-500/10 blur-[100px]"/>
         <div className="relative mx-auto max-w-4xl">
@@ -122,8 +123,8 @@ export default function App() {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-slate-500"><span>ยอดนิยม:</span>{['Serious RP','Whitelist','Beginner Friendly','Economy'].map(t => <a key={t} href={'/search?q='+encodeURIComponent(t)} className="transition hover:text-blue-300">{t}</a>)}</div>
           <div className="mt-12 flex flex-wrap justify-center gap-3"><a href="/categories" className="rounded-xl border border-white/10 px-6 py-3 text-sm text-slate-200 hover:border-blue-400/40">เลือกตามหมวดหมู่</a><a href="/about" className="rounded-xl bg-blue-500 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-400">รู้จัก THAI FIVEM HUB <ArrowUpRight size={15} className="ml-1 inline"/></a></div>
         </div>
-      </section>}
-      {page === 'search' && <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
+      </section></>}
+      {page === 'search' && <><div className="mx-auto max-w-7xl px-5 pt-8 lg:px-8"><AdSlot placement="search_top"/></div><section className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
         <div className="mb-8"><p className="text-[10px] font-semibold tracking-[.22em] text-blue-400">DISCOVER YOUR NEXT CITY</p><h1 className="mt-2 text-3xl font-bold">ค้นหาเซิร์ฟเวอร์ FiveM</h1><p className="mt-2 text-sm text-slate-400">ค้นหา เปรียบเทียบ และเลือกเมืองที่เหมาะกับสไตล์การเล่นของคุณ</p></div>
         <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#111722] p-3 md:flex-row">
           <div className="flex flex-1 items-center gap-3 px-3"><Search size={18} className="text-blue-400"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ชื่อเซิร์ฟเวอร์, คำอธิบาย หรือแท็ก..." className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-slate-500"/></div>
@@ -136,12 +137,12 @@ export default function App() {
         {serversLoading && <p className="py-12 text-center text-sm text-slate-400">กำลังโหลดรายการเซิร์ฟเวอร์จาก Cfx.re…</p>}
         {serversError && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300">โหลดข้อมูลเซิร์ฟเวอร์ไม่สำเร็จ: {serversError}</p>}
         {filtered.length===0 && !serversLoading && <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center"><Search size={28} className="mx-auto text-slate-600"/><p className="mt-3 text-sm text-slate-300">ไม่พบเซิร์ฟเวอร์ที่ตรงกับการค้นหา</p><button onClick={()=>{setQuery('');setCategory('ทั้งหมด')}} className="mt-3 text-xs text-blue-400">ล้างตัวกรอง</button></div>}
-      </section>}
-      {page === 'categories' && <section className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
+      </section></>}
+      {page === 'categories' && <><div className="mx-auto max-w-7xl px-5 pt-8 lg:px-8"><AdSlot placement="category_top"/></div><section className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
         <div className="mb-9"><p className="text-[10px] font-semibold tracking-[.22em] text-blue-400">EXPLORE BY STYLE</p><h1 className="mt-2 text-3xl font-bold">หมวดหมู่เซิร์ฟเวอร์</h1><p className="mt-2 text-sm text-slate-400">เลือกแนวการเล่นที่ชอบ แล้วค้นหาเมืองที่ตรงกับคุณ</p></div>
         <div className="grid gap-4 sm:grid-cols-2">{categoryItems.map((c,i)=><a href={'/search?category='+encodeURIComponent(c.name)} key={c.name} className="group flex min-h-36 items-center gap-5 rounded-2xl border border-white/[.08] bg-[#111722] p-6 transition hover:-translate-y-1 hover:border-blue-400/40 hover:bg-blue-500/[.06]"><div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 group-hover:bg-blue-500/20"><c.icon size={25}/></div><div><p className="text-lg font-semibold">{c.name}</p><p className="mt-1 text-sm text-slate-500">{c.sub}</p><p className="mt-3 text-xs text-blue-400">ดูเซิร์ฟเวอร์ในหมวดนี้ <ArrowUpRight size={13} className="inline"/></p></div><span className="ml-auto text-2xl font-bold text-slate-700">0{i+1}</span></a>)}</div>
         <div className="mt-10 rounded-2xl border border-blue-400/15 bg-blue-500/[.06] p-6"><h2 className="text-lg font-semibold">ยังไม่แน่ใจว่าจะเลือกเมืองแบบไหน?</h2><p className="mt-2 text-sm text-slate-400">ลองค้นหาด้วยคำสำคัญ เช่น Whitelist, Beginner Friendly หรือ Economy</p><a href="/search" className="mt-4 inline-flex rounded-lg bg-blue-500 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-400">ค้นหาเซิร์ฟเวอร์ <ArrowUpRight size={14} className="ml-1 inline"/></a></div>
-      </section>}
+      </section></>}
       {page === 'about' && <section className="mx-auto max-w-5xl px-5 py-14 lg:px-8">
         <div className="rounded-3xl border border-white/[.08] bg-gradient-to-br from-[#14213a] via-[#111722] to-[#0b0d12] p-8 sm:p-12"><p className="text-[10px] font-semibold tracking-[.22em] text-blue-400">ABOUT THAI FIVEM HUB</p><h1 className="mt-3 text-3xl font-bold sm:text-4xl">พื้นที่กลางของชุมชน FiveM ไทย</h1><p className="mt-5 max-w-3xl text-base leading-8 text-slate-300">THAI FIVEM HUB คือแพลตฟอร์มรวบรวมและค้นหาเซิร์ฟเวอร์ FiveM ในประเทศไทย ช่วยให้ผู้เล่นค้นพบเมืองใหม่ เปรียบเทียบแนวทางการเล่น และเลือกคอมมูนิตี้ที่เหมาะกับตัวเองได้ง่ายขึ้น</p></div>
         <div className="mt-7 grid gap-4 sm:grid-cols-3">{[{title:'ค้นพบได้ง่าย',desc:'รวมเซิร์ฟเวอร์ไว้ในที่เดียว พร้อมค้นหาตามชื่อและแนวการเล่น',icon:Search},{title:'เลือกได้ตรงใจ',desc:'จัดหมวดหมู่เพื่อช่วยให้ผู้เล่นเลือกเมืองที่เหมาะกับตัวเอง',icon:Gamepad2},{title:'เติบโตไปด้วยกัน',desc:'เปิดพื้นที่ให้เจ้าของเซิร์ฟเวอร์นำเสนอเมืองและสร้างคอมมูนิตี้',icon:Users}].map(item=><div key={item.title} className="rounded-2xl border border-white/[.08] bg-[#111722] p-6"><item.icon size={22} className="text-blue-400"/><h2 className="mt-4 font-semibold">{item.title}</h2><p className="mt-2 text-sm leading-6 text-slate-400">{item.desc}</p></div>)}</div>
