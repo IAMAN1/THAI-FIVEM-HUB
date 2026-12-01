@@ -111,9 +111,10 @@ export default function App() {
       </div>
     </header>
     <main className="relative min-h-[65vh]">
-      {page === 'home' && <><div className="mx-auto max-w-6xl px-5 pt-6 lg:px-8"><AdSlot placement="home_hero"/></div><section className="relative flex min-h-[calc(100vh-150px)] items-center justify-center overflow-hidden border-b border-white/[.06] px-5 py-20 text-center">
+      {page === 'home' && <><section className="relative flex min-h-[calc(100vh-150px)] items-center justify-center overflow-hidden border-b border-white/[.06] px-5 py-20 text-center">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(37,99,235,.25),transparent_55%)]"/>
         <div className="absolute -right-32 top-8 h-96 w-96 rounded-full bg-blue-500/10 blur-[100px]"/>
+        <div className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden items-center justify-between px-6 2xl:flex"><div className="pointer-events-auto w-[180px]"><AdSlot placement="home_left" className="rounded-xl [&>img]:aspect-[3/4] [&>img]:h-auto [&>img]:max-h-none [&>img]:object-cover"/></div><div className="pointer-events-auto w-[180px]"><AdSlot placement="home_right" className="rounded-xl [&>img]:aspect-[3/4] [&>img]:h-auto [&>img]:max-h-none [&>img]:object-cover"/></div></div>
         <div className="relative mx-auto max-w-4xl">
           <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/[.08] px-3 py-1.5 text-[11px] font-medium tracking-wide text-blue-300"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400"/> THE HOME OF THAI FIVEM COMMUNITY</div>
           <h1 className="text-4xl font-bold leading-[1.2] tracking-tight sm:text-6xl lg:text-[68px]">ค้นหาเมืองที่ใช่<br/><span className="bg-gradient-to-r from-blue-300 via-blue-500 to-cyan-300 bg-clip-text text-transparent">เริ่มต้นเรื่องราวของคุณ</span></h1>
