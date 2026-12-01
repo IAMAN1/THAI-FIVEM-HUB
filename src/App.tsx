@@ -187,7 +187,7 @@ export default function App() {
             </div>
             {detailsLoading ? <p className="mt-3 text-xs text-slate-500">กำลังโหลดรายละเอียด...</p> : Object.keys(serverDetails).length ? (
               <dl className="mt-3 space-y-2.5 text-xs">
-                {Object.entries(serverDetails).filter(([key, value]) => value != null && String(value).trim() !== "" && !["tags", "resources"].includes(key.toLowerCase())).slice(0, 8).map(([key, value]) => {
+                {Object.entries(serverDetails).filter(([key, value]) => { const normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, ""); return value != null && String(value).trim() !== "" && !["tags", "resources", "bannerconnecting", "bannerdetail", "iconurl"].includes(normalizedKey); }).slice(0, 8).map(([key, value]) => {
                   const label = key.replace("sv_", "").replaceAll("_", " ").replaceAll("-", " ").split(" ").map(part => part ? part[0].toUpperCase() + part.slice(1) : "").join(" ");
                   const text = Array.isArray(value) ? value.join(", ") : String(value);
                   const isUrl = text.startsWith("https://") || text.startsWith("http://");
