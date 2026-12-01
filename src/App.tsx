@@ -4,9 +4,8 @@ import AuthModal from './components/AuthModal'
 import OwnerDashboard from './components/OwnerDashboard'
 import { useAuth } from './hooks/useAuth'
 import { usePublicServers } from './hooks/usePublicServers'
-import { isSupabaseConfigured } from './lib/supabase'
 import {
-  Search, ArrowUpRight, Users, Star, ShieldCheck,
+  Search, ArrowUpRight, Users, ShieldCheck,
   Gamepad2, Menu, X, Heart, Globe2, Plus, Sparkles, ChevronRight
 } from 'lucide-react'
 
@@ -15,8 +14,6 @@ type ServerItem = {
   players: number; maxPlayers: number; rating: number; reviews: number;
   verified: boolean; featured?: boolean; image: string; address: string; updated: string;
 }
-
-const sampleServers: ServerItem[] = []
 
 const categories = ['ทั้งหมด', 'Serious RP', 'Semi Serious', 'Casual RP', 'Open World']
 function ServerCard({ server, index, onDetails }: { server: ServerItem; index: number; onDetails: (server: ServerItem) => void }) {
