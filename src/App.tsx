@@ -6,8 +6,8 @@ import { useAuth } from './hooks/useAuth'
 import { usePublicServers } from './hooks/usePublicServers'
 import { isSupabaseConfigured } from './lib/supabase'
 import {
-  Search, SlidersHorizontal, ChevronDown, ArrowUpRight, Users, Star, ShieldCheck,
-  Gamepad2, Menu, X, Zap, Heart, Globe2, Plus, Server, Sparkles, ChevronRight
+  Search, ArrowUpRight, Users, Star, ShieldCheck,
+  Gamepad2, Menu, X, Heart, Globe2, Plus, Sparkles, ChevronRight
 } from 'lucide-react'
 
 type ServerItem = {
