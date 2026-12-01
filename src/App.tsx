@@ -89,7 +89,7 @@ export default function App() {
     <div className="pointer-events-none fixed inset-0 bg-grid opacity-40" />
     <header className="sticky top-0 z-40 border-b border-white/[.07] bg-[#0b0d12]/90 backdrop-blur-xl">
       <div className="relative mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
-        <a href="/" className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500 shadow-lg shadow-blue-500/20"><Gamepad2 size={22}/></div><div><p className="text-[15px] font-extrabold tracking-[.12em]">THAI <span className="text-blue-400">FIVEM</span> HUB</p><p className="text-[9px] tracking-[.22em] text-slate-500">THAILAND SERVER DIRECTORY</p></div></a>
+        <a href="/" className="flex items-center gap-3"><img src="https://cdn.discordapp.com/attachments/1540687698933579856/1577339411702480947/6432b041-e943-464c-b7ac-df8c4702e05e.webp?ex=6b10334d&is=6b0ee1cd&hm=73957ae5fa08bc95430338e5bc48eea2918c02db9956aa36f5a98e31df82a2d5" alt="THAI FIVEM HUB Logo" className="h-12 w-12 shrink-0 rounded-xl border border-blue-400/20 bg-[#080d19] object-cover shadow-lg shadow-blue-500/10" /><div><p className="text-[15px] font-extrabold tracking-[.12em]">THAI <span className="text-blue-400">FIVEM</span> HUB</p><p className="text-[9px] tracking-[.22em] text-slate-500">THAILAND SERVER DIRECTORY</p></div></a>
         <nav className="hidden items-center gap-8 text-sm md:flex">
           <a className={navClass('search')} href="/search">ค้นหาเซิร์ฟเวอร์</a>
           <a className={navClass('categories')} href="/categories">หมวดหมู่</a>
