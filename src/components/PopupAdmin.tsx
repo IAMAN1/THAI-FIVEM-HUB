@@ -30,7 +30,7 @@ export default function PopupAdmin({userId,onClose}:{userId:string;onClose:()=>v
   const save=async(e:FormEvent)=>{
     e.preventDefault();if(!supabase)return
     setBusy(true);setError('');setNotice('')
-    const payload={title:form.title.trim(),message:form.message.trim(),image_url:form.image_url.trim()||null,button_text:form.button_text.trim()||null,button_url:form.button_url.trim()||null,is_active:form.is_active,starts_at:form.starts_at?new Date(form.starts_at).toISOString():null,ends_at:form.ends_at?new Date(form.ends_at).toISOString():null,created_by:userId,updated_at:new Date().toISOString()}
+    const payload={title:form.title.trim()||null,message:form.message.trim()||null,image_url:form.image_url.trim()||null,button_text:form.button_text.trim()||null,button_url:form.button_url.trim()||null,is_active:form.is_active,starts_at:form.starts_at?new Date(form.starts_at).toISOString():null,ends_at:form.ends_at?new Date(form.ends_at).toISOString():null,created_by:userId,updated_at:new Date().toISOString()}
     const result=editing?await supabase.from('site_popups').update(payload).eq('id',editing):await supabase.from('site_popups').insert(payload)
     if(result.error)setError(result.error.message);else{setShowForm(false);setNotice('บันทึกป๊อบอัพเรียบร้อย');await load()}
     setBusy(false)
@@ -51,7 +51,7 @@ export default function PopupAdmin({userId,onClose}:{userId:string;onClose:()=>v
     <main className="mx-auto max-w-5xl px-5 py-9">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[.22em] text-cyan-300">WEBSITE ANNOUNCEMENTS</p><h1 className="mt-2 text-3xl font-bold">จัดการป๊อบอัพเว็บไซต์</h1><p className="mt-2 text-sm text-slate-400">ผู้ดูแลระบบเท่านั้นที่สามารถเพิ่ม แก้ไข เปิด หรือปิดประกาศได้</p></div><button onClick={startCreate} className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold hover:bg-blue-400"><Plus size={17}/> เพิ่มป๊อบอัพ</button></div>
       {error&&<p role="alert" className="mt-5 rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}{notice&&<p className="mt-5 rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-300">{notice}</p>}
-      {showForm&&<form onSubmit={e=>void save(e)} className="mt-7 space-y-4 rounded-2xl border border-blue-400/20 bg-[#111a29] p-5 sm:p-6">
+      {showForm&&<form noValidate onSubmit={e=>void save(e)} className="mt-7 space-y-4 rounded-2xl border border-blue-400/20 bg-[#111a29] p-5 sm:p-6">
         <div className="flex items-center justify-between"><h2 className="font-bold">{editing?'แก้ไขป๊อบอัพ':'สร้างป๊อบอัพใหม่'}</h2><button type="button" onClick={()=>setShowForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={17}/></button></div>
         <label className="block text-xs text-slate-400">หัวข้อประกาศ (ไม่บังคับ)<input maxLength={120} value={form.title} onChange={e=>field('title',e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#090f19] px-4 py-3 text-sm text-white outline-none focus:border-blue-400" placeholder="เช่น แจ้งปิดปรับปรุงเว็บไซต์"/></label>
         <label className="block text-xs text-slate-400">รายละเอียด<textarea rows={4} maxLength={2000} value={form.message} onChange={e=>field('message',e.target.value)} className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#090f19] px-4 py-3 text-sm text-white outline-none focus:border-blue-400" placeholder="พิมพ์รายละเอียดประกาศ..."/></label>
