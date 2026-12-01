@@ -158,7 +158,7 @@ export default function App() {
                   <h3 className="text-xl font-bold">{selectedServer.name}</h3>
                   <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${selectedServer.online ? "bg-emerald-400/10 text-emerald-300" : "bg-slate-500/15 text-slate-400"}`}>{selectedServer.online ? "ออนไลน์" : "ออฟไลน์"}</span>
                 </div>
-                <p className="mt-2 break-words text-xs text-slate-400">{selectedServer.discordUrl ? selectedServer.discordUrl.replace(/^https?:\\/\\//, "") : selectedServer.address || "ข้อมูลติดต่อยังไม่ระบุ"}</p>
+                <p className="mt-2 break-words text-xs text-slate-400">{selectedServer.discordUrl ? selectedServer.discordUrl.replace("https://", "").replace("http://", "") : selectedServer.address || "ข้อมูลติดต่อยังไม่ระบุ"}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-300">
                   <span className="inline-flex items-center gap-1.5"><Users size={13}/>{selectedServer.players.toLocaleString("th-TH")} / {selectedServer.maxPlayers.toLocaleString("th-TH")}</span>
                   <span className="text-slate-600">•</span><span>CFX ID: {selectedServer.id}</span>
