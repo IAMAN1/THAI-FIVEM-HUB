@@ -57,7 +57,7 @@ const DIRECTORY_FIELDS = 'id,name,description,short_description,cfx_server_id,co
 function inferCategory(gametype: string, tags: string[]) {
   const text = (gametype + ' ' + tags.join(' ')).toLowerCase()
   if (text.includes('serious')) return 'Serious RP'
-  if (text.includes('casual')) return 'Casual RP'
+  if (text.includes('training') || text.includes('practice') || text.includes('drill')) return 'Training'
   if (text.includes('roleplay') || text.includes('role play') || text.includes(' rp')) return 'Semi Serious'
   return 'Open World'
 }
