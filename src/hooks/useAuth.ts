@@ -35,7 +35,7 @@ export function useAuth() {
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return
       setSession(data.session)
-      if (data.session?.user) void loadProfile(data.session.user.id)
+      if (data.session?.user) void loadProfile(data.session.user.id).finally(() => active && setLoading(false))
       else setLoading(false)
     })
 
