@@ -16,14 +16,7 @@ type ServerItem = {
   verified: boolean; featured?: boolean; image: string; address: string; updated: string;
 }
 
-const sampleServers: ServerItem[] = [
-  { id: 1, name: 'BANGKOK CITY', description: 'สัมผัสประสบการณ์ Roleplay ใจกลางกรุงเทพฯ สังคมคุณภาพและกิจกรรมจัดเต็ม', category: 'Serious RP', tags: ['Serious', 'Economy', 'Whitelist'], players: 186, maxPlayers: 256, rating: 4.9, reviews: 328, verified: true, featured: true, image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85', address: 'play.example.com:30120', updated: 'ตัวอย่างข้อมูล' },
-  { id: 2, name: 'SIAM ROLEPLAY', description: 'เมืองแห่งโอกาส สร้างเรื่องราวและอาชีพในแบบของคุณ', category: 'Semi Serious', tags: ['Semi Serious', 'Friendly', 'Jobs'], players: 142, maxPlayers: 200, rating: 4.8, reviews: 214, verified: true, image: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=85', address: 'siam.example.com:30120', updated: 'ตัวอย่างข้อมูล' },
-  { id: 3, name: 'NIGHT OWL CITY', description: 'เมืองเปิดใหม่ บรรยากาศดี ระบบหลากหลาย พร้อมต้อนรับผู้เล่นใหม่', category: 'Open World', tags: ['Open World', 'New', 'Casual'], players: 87, maxPlayers: 180, rating: 4.7, reviews: 96, verified: false, image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85', address: 'nightowl.example.com:30120', updated: 'ตัวอย่างข้อมูล' },
-  { id: 4, name: 'THAI LEGACY RP', description: 'จริงจังกับบทบาท ใส่ใจรายละเอียด และคอมมูนิตี้ที่เติบโตไปด้วยกัน', category: 'Serious RP', tags: ['Serious', 'Community', 'Whitelist'], players: 64, maxPlayers: 128, rating: 4.6, reviews: 173, verified: true, image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85', address: 'legacy.example.com:30120', updated: 'ตัวอย่างข้อมูล' },
-  { id: 5, name: 'SUNSET THAILAND', description: 'เมืองสบาย ๆ เล่นได้ทุกวัน พบเพื่อนใหม่และกิจกรรมสนุก ๆ', category: 'Casual RP', tags: ['Casual', 'Beginner', 'Events'], players: 51, maxPlayers: 128, rating: 4.5, reviews: 72, verified: false, image: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=85', address: 'sunset.example.com:30120', updated: 'ตัวอย่างข้อมูล' },
-  { id: 6, name: 'ECLIPSE ROLEPLAY', description: 'อีกระดับของการสวมบทบาท พร้อมระบบเศรษฐกิจและเนื้อเรื่องเฉพาะเมือง', category: 'Serious RP', tags: ['Serious', 'Economy', 'Custom'], players: 38, maxPlayers: 100, rating: 4.4, reviews: 48, verified: true, image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85', address: 'eclipse.example.com:30120', updated: 'ตัวอย่างข้อมูล' },
-]
+const sampleServers: ServerItem[] = []
 
 const categories = ['ทั้งหมด', 'Serious RP', 'Semi Serious', 'Casual RP', 'Open World']
 function ServerCard({ server, index, onDetails }: { server: ServerItem; index: number; onDetails: (server: ServerItem) => void }) {
@@ -43,8 +36,8 @@ function ServerCard({ server, index, onDetails }: { server: ServerItem; index: n
       <p className="min-h-[42px] text-sm leading-6 text-slate-400">{server.description}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">{server.tags.map(tag => <span key={tag} className="rounded-md border border-white/[.07] bg-white/[.035] px-2 py-1 text-[10px] text-slate-400">{tag}</span>)}</div>
       <div className="mt-4 flex items-center justify-between border-t border-white/[.07] pt-3">
-        <div className="flex items-center gap-3 text-xs text-slate-400"><span className="inline-flex items-center gap-1 text-amber-300"><Star size={13} fill="currentColor"/>{server.rating.toFixed(1)}</span><span>{server.reviews.toLocaleString('th-TH')} รีวิว</span></div>
-        <span className="text-[11px] text-slate-500">ตัวอย่าง UI</span>
+        <span className="text-xs text-slate-400">CFX ID: <b className="text-slate-200">{server.id}</b></span>
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400"><span className="h-2 w-2 rounded-full bg-emerald-400"/>{server.players > 0 ? 'ออนไลน์' : 'ไม่มีผู้เล่น'}</span>
       </div>
       <div className="mt-3 flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs text-slate-300"><Users size={14} className="text-blue-400"/><b>{server.players}</b><span className="text-slate-500">/ {server.maxPlayers} ผู้เล่น</span></div>
@@ -67,7 +60,7 @@ export default function App() {
   const [showDashboard, setShowDashboard] = useState(false)
   const { user, profile, signOut } = useAuth()
   const { servers: liveServers, loading: serversLoading, error: serversError } = usePublicServers()
-  const directoryServers = isSupabaseConfigured ? liveServers : sampleServers
+  const directoryServers = liveServers
   const filtered = useMemo(() => directoryServers.filter(s => (category === 'ทั้งหมด' || s.category === category) && (s.name + s.description + s.tags.join(' ')).toLowerCase().includes(query.toLowerCase())).sort((a,b) => sort === 'คะแนนสูงสุด' ? b.rating-a.rating : sort === 'ผู้เล่นมากสุด' ? b.players-a.players : Number(b.featured)-Number(a.featured)), [directoryServers, query, category, sort])
   const navClass = (target: string) => page === target ? 'text-white' : 'text-slate-400 hover:text-white'
   const categoryItems = [{name:'Serious RP',sub:'สวมบทบาทสมจริง',icon:ShieldCheck},{name:'Semi Serious',sub:'จริงจังแบบเป็นกันเอง',icon:Users},{name:'Casual RP',sub:'เล่นสบาย ๆ',icon:Heart},{name:'Open World',sub:'อิสระไร้ขีดจำกัด',icon:Globe2}]
@@ -115,7 +108,7 @@ export default function App() {
           <select value={category} onChange={e=>setCategory(e.target.value)} className="rounded-lg border border-white/10 bg-[#0b0d12] px-4 py-3 text-sm text-slate-200"><option>ทั้งหมด</option>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select>
           <select value={sort} onChange={e=>setSort(e.target.value)} className="rounded-lg border border-white/10 bg-[#0b0d12] px-4 py-3 text-sm text-slate-200"><option>แนะนำ</option><option>คะแนนสูงสุด</option><option>ผู้เล่นมากสุด</option></select>
         </div>
-        <div className="mt-5 flex items-center justify-between"><p className="text-xs text-slate-500">{!isSupabaseConfigured ? 'DEMO DATA · ' : ''}พบ {filtered.length} เซิร์ฟเวอร์</p><a href="/categories" className="text-xs text-blue-400 hover:text-blue-300">ดูหมวดหมู่ทั้งหมด <ChevronRight size={13} className="inline"/></a></div>
+        <div className="mt-5 flex items-center justify-between"><p className="text-xs text-slate-500">{'LIVE CFX LIST · '}พบ {filtered.length} เซิร์ฟเวอร์</p><a href="/categories" className="text-xs text-blue-400 hover:text-blue-300">ดูหมวดหมู่ทั้งหมด <ChevronRight size={13} className="inline"/></a></div>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((s,i)=><ServerCard key={s.id} server={s} index={i} onDetails={setSelectedServer}/>)}</div>
         {isSupabaseConfigured && serversLoading && <p className="py-12 text-center text-sm text-slate-400">กำลังโหลดเซิร์ฟเวอร์จากฐานข้อมูล…</p>}
         {isSupabaseConfigured && serversError && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300">โหลดข้อมูลเซิร์ฟเวอร์ไม่สำเร็จ: {serversError}</p>}
@@ -135,7 +128,7 @@ export default function App() {
     {selectedServer && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => setSelectedServer(null)}>
       <div role="dialog" aria-modal="true" aria-label={selectedServer.name} onClick={e => e.stopPropagation()} className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#111722] shadow-2xl">
         <div className="relative h-44"><img src={selectedServer.image} alt="" className="h-full w-full object-cover opacity-60"/><div className="absolute inset-0 bg-gradient-to-t from-[#111722] to-transparent"/><button onClick={() => setSelectedServer(null)} aria-label="ปิด" className="absolute right-3 top-3 rounded-full bg-black/50 p-2"><X size={18}/></button><h2 className="absolute bottom-4 left-5 text-2xl font-bold">{selectedServer.name}</h2></div>
-        <div className="p-5">{!isSupabaseConfigured && <span className="rounded-md border border-amber-400/20 bg-amber-400/[.06] px-2 py-1 text-[10px] font-semibold text-amber-300">DEMO SERVER PROFILE</span>}<p className="mt-4 text-sm leading-7 text-slate-300">{selectedServer.description}</p><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">ประเภทเซิร์ฟเวอร์</p><p className="mt-1 text-sm font-semibold">{selectedServer.category}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">คะแนนตัวอย่าง</p><p className="mt-1 text-sm font-semibold text-amber-300">★ {selectedServer.rating.toFixed(1)} / 5</p></div></div>{!isSupabaseConfigured && <p className="mt-4 text-xs leading-6 text-slate-500">ข้อมูลนี้เป็นข้อมูลตัวอย่างเพื่อแสดงรูปแบบหน้าโปรไฟล์ ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์จริงหรือระบบตรวจสอบ Cfx.re</p>}<button onClick={() => setSelectedServer(null)} className="mt-4 w-full rounded-lg bg-blue-500 py-3 text-sm font-semibold hover:bg-blue-400">ปิดรายละเอียด</button></div>
+        <div className="p-5"><span className="rounded-md border border-blue-400/20 bg-blue-400/[.06] px-2 py-1 text-[10px] font-semibold text-blue-300">LIVE CFX SERVER DATA</span><p className="mt-4 text-sm leading-7 text-slate-300">{selectedServer.description}</p><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">ประเภทเซิร์ฟเวอร์</p><p className="mt-1 text-sm font-semibold">{selectedServer.category}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">จำนวนผู้เล่นปัจจุบัน</p><p className="mt-1 text-sm font-semibold">{selectedServer.players.toLocaleString("th-TH")} / {selectedServer.maxPlayers.toLocaleString("th-TH")}</p></div></div><p className="mt-4 text-xs leading-6 text-slate-500">ข้อมูลสาธารณะจากรายการ Cfx.re อาจมีความล่าช้าเล็กน้อย รายละเอียดขึ้นอยู่กับข้อมูลที่เจ้าของเซิร์ฟเวอร์เปิดเผย</p><a href={"https://cfx.re/join/" + selectedServer.id} target="_blank" rel="noreferrer" className="mt-4 block w-full rounded-lg bg-blue-500 py-3 text-center text-sm font-semibold hover:bg-blue-400">เข้าร่วมเซิร์ฟเวอร์ <ArrowUpRight size={14} className="ml-1 inline"/></a><button onClick={() => setSelectedServer(null)} className="mt-4 w-full rounded-lg bg-blue-500 py-3 text-sm font-semibold hover:bg-blue-400">ปิดรายละเอียด</button></div>
       </div>
     </div>}
     {showAuth && <AuthModal onClose={() => setShowAuth(false)}/>}
