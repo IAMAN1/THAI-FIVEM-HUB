@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import AuthModal from './components/AuthModal'
 import OwnerDashboard from './components/OwnerDashboard'
@@ -14,6 +14,16 @@ type ServerItem = {
   players: number; maxPlayers: number; rating: number; reviews: number;
   verified: boolean; featured?: boolean; image: string; address: string; updated: string;
   online?: boolean; gametype?: string; mapname?: string; joinUrl?: string; locale?: string;
+}
+
+type ServerDetailsResponse = {
+  server?: {
+    description?: string | null
+    discord?: string | null
+    peakPlayersAllTime?: number | null
+    last24h?: { peakPlayers?: number | null; averagePlayers?: number | null } | null
+  }
+  iconUrl?: string | null
 }
 
 const categories = ['ทั้งหมด', 'Serious RP', 'Semi Serious', 'Casual RP', 'Open World']
@@ -54,8 +64,30 @@ export default function App() {
   const [sort, setSort] = useState('แนะนำ')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [selectedServer, setSelectedServer] = useState<ServerItem | null>(null)
+  const [serverDetails, setServerDetails] = useState<ServerDetailsResponse | null>(null)
   const [showAuth, setShowAuth] = useState(false)
   const [showDashboard, setShowDashboard] = useState(false)
+  useEffect(() => {
+    if (!selectedServer) {
+      setServerDetails(null)
+      return
+    }
+    let active = true
+    const loadDetails = async () => {
+      try {
+        const baseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
+        if (!baseUrl) return
+        const response = await fetch(`${baseUrl}/functions/v1/fivem-directory?id=${encodeURIComponent(String(selectedServer.id))}`)
+        if (!response.ok) return
+        const result = await response.json() as ServerDetailsResponse
+        if (active) setServerDetails(result)
+      } catch {
+        if (active) setServerDetails(null)
+      }
+    }
+    void loadDetails()
+    return () => { active = false }
+  }, [selectedServer])
   const { user, profile, signOut } = useAuth()
   const { servers: liveServers, loading: serversLoading, loadingMore, error: serversError, total: serverTotal, hasMore, loadMore } = usePublicServers(query)
   const directoryServers = liveServers
@@ -126,8 +158,8 @@ export default function App() {
     </main>
     {selectedServer && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => setSelectedServer(null)}>
       <div role="dialog" aria-modal="true" aria-label={selectedServer.name} onClick={e => e.stopPropagation()} className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#111722] shadow-2xl">
-        <div className="relative h-44">{selectedServer.image ? <img src={selectedServer.image} alt={selectedServer.name + " logo"} className="h-full w-full object-cover opacity-75"/> : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-950 via-[#111d34] to-[#0b0d12]"><Gamepad2 size={48} className="text-blue-400/70"/></div>}<div className="absolute inset-0 bg-gradient-to-t from-[#111722] to-transparent"/><button onClick={() => setSelectedServer(null)} aria-label="ปิด" className="absolute right-3 top-3 rounded-full bg-black/50 p-2"><X size={18}/></button><h2 className="absolute bottom-4 left-5 text-2xl font-bold">{selectedServer.name}</h2></div>
-        <div className="p-5"><span className="rounded-md border border-blue-400/20 bg-blue-400/[.06] px-2 py-1 text-[10px] font-semibold text-blue-300">LIVE CFX SERVER DATA</span><p className="mt-4 text-sm leading-7 text-slate-300">{selectedServer.description}</p><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">Game type</p><p className="mt-1 text-sm font-semibold">{selectedServer.gametype || selectedServer.category}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">จำนวนผู้เล่นปัจจุบัน</p><p className="mt-1 text-sm font-semibold">{selectedServer.players.toLocaleString("th-TH")} / {selectedServer.maxPlayers.toLocaleString("th-TH")}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">Map</p><p className="mt-1 text-sm font-semibold">{selectedServer.mapname || "ไม่ระบุ"}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">สถานะ</p><p className="mt-1 text-sm font-semibold">{selectedServer.online ? "ออนไลน์" : "ออฟไลน์"}</p></div></div><p className="mt-4 text-xs leading-6 text-slate-500">ข้อมูลสาธารณะจากรายการ Cfx.re อาจมีความล่าช้าเล็กน้อย รายละเอียดขึ้นอยู่กับข้อมูลที่เจ้าของเซิร์ฟเวอร์เปิดเผย</p><a href={selectedServer.joinUrl || ("https://cfx.re/join/" + selectedServer.id)} target="_blank" rel="noreferrer" className="mt-4 block w-full rounded-lg bg-blue-500 py-3 text-center text-sm font-semibold hover:bg-blue-400">เข้าร่วมเซิร์ฟเวอร์ <ArrowUpRight size={14} className="ml-1 inline"/></a><button onClick={() => setSelectedServer(null)} className="mt-4 w-full rounded-lg bg-blue-500 py-3 text-sm font-semibold hover:bg-blue-400">ปิดรายละเอียด</button></div>
+        <div className="relative h-44">{(serverDetails?.iconUrl || selectedServer.image) ? <img src={serverDetails?.iconUrl || selectedServer.image} alt={selectedServer.name + " logo"} className="h-full w-full object-cover opacity-75"/> : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-950 via-[#111d34] to-[#0b0d12]"><Gamepad2 size={48} className="text-blue-400/70"/></div>}<div className="absolute inset-0 bg-gradient-to-t from-[#111722] to-transparent"/><button onClick={() => setSelectedServer(null)} aria-label="ปิด" className="absolute right-3 top-3 rounded-full bg-black/50 p-2"><X size={18}/></button><h2 className="absolute bottom-4 left-5 text-2xl font-bold">{selectedServer.name}</h2></div>
+        <div className="p-5"><span className="rounded-md border border-blue-400/20 bg-blue-400/[.06] px-2 py-1 text-[10px] font-semibold text-blue-300">LIVE CFX SERVER DATA</span><p className="mt-4 text-sm leading-7 text-slate-300">{serverDetails?.server?.description || selectedServer.description}</p><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">Game type</p><p className="mt-1 text-sm font-semibold">{selectedServer.gametype || selectedServer.category}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">จำนวนผู้เล่นปัจจุบัน</p><p className="mt-1 text-sm font-semibold">{selectedServer.players.toLocaleString("th-TH")} / {selectedServer.maxPlayers.toLocaleString("th-TH")}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">Map</p><p className="mt-1 text-sm font-semibold">{selectedServer.mapname || "ไม่ระบุ"}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">สถานะ</p><p className="mt-1 text-sm font-semibold">{selectedServer.online ? "ออนไลน์" : "ออฟไลน์"}</p></div></div>{(serverDetails?.server?.peakPlayersAllTime || serverDetails?.server?.last24h?.averagePlayers) && <div className="mt-3 grid grid-cols-2 gap-3"><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">สถิติสูงสุดตลอดกาล</p><p className="mt-1 text-sm font-semibold">{serverDetails.server?.peakPlayersAllTime?.toLocaleString("th-TH") || "—"}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">เฉลี่ย 24 ชั่วโมง</p><p className="mt-1 text-sm font-semibold">{serverDetails.server?.last24h?.averagePlayers?.toLocaleString("th-TH") || "—"}</p></div></div>}{serverDetails?.server?.discord && <a href={serverDetails.server.discord} target="_blank" rel="noreferrer" className="mt-3 block text-center text-sm text-blue-300 hover:text-blue-200">Discord ของเซิร์ฟเวอร์ <ArrowUpRight size={13} className="ml-1 inline"/></a>}<p className="mt-4 text-xs leading-6 text-slate-500">ข้อมูลสาธารณะจากรายการ Cfx.re อาจมีความล่าช้าเล็กน้อย รายละเอียดขึ้นอยู่กับข้อมูลที่เจ้าของเซิร์ฟเวอร์เปิดเผย</p><a href={selectedServer.joinUrl || ("https://cfx.re/join/" + selectedServer.id)} target="_blank" rel="noreferrer" className="mt-4 block w-full rounded-lg bg-blue-500 py-3 text-center text-sm font-semibold hover:bg-blue-400">เข้าร่วมเซิร์ฟเวอร์ <ArrowUpRight size={14} className="ml-1 inline"/></a><button onClick={() => setSelectedServer(null)} className="mt-4 w-full rounded-lg bg-blue-500 py-3 text-sm font-semibold hover:bg-blue-400">ปิดรายละเอียด</button></div>
       </div>
     </div>}
     {showAuth && <AuthModal onClose={() => setShowAuth(false)}/>}
