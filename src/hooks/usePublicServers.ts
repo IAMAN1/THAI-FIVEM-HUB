@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 export type DirectoryServer = {
+  dbId: string
   id: string
   name: string
   description: string
@@ -99,6 +100,7 @@ async function fetchServers(query: string, offset: number) {
       const tags = row.tags || []
       const gametype = row.game_type || ''
       return {
+        dbId: row.id,
         id: row.cfx_server_id!,
         name: row.name,
         description: owner?.short_description || owner?.description || row.short_description || row.description || 'เซิร์ฟเวอร์ FiveM จาก Cfx.re',
