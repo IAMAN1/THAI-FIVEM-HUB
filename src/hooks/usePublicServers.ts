@@ -36,6 +36,7 @@ type FiveMListResponse = {
     mapname?: string | null
     tags?: string[]
     connect?: { endpoint?: string | null; joinUrl?: string }
+    iconUrl?: string
   }>
   data?: { updatedAt?: string }
   error?: string
@@ -88,7 +89,7 @@ export function usePublicServers() {
             reviews: 0,
             verified: false,
             featured: false,
-            image: '',
+            image: server.iconUrl || '',
             address: server.connect?.endpoint || '',
             updated: payload.data?.updatedAt || '',
             online: server.online,
