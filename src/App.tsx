@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 
 type ServerItem = {
-  id: number | string; name: string; description: string; category: string; tags: string[];
+  dbId: string; id: number | string; name: string; description: string; category: string; tags: string[];
   players: number; maxPlayers: number; rating: number; reviews: number;
   verified: boolean; featured?: boolean; image: string; address: string; updated: string;
   online?: boolean; gametype?: string; mapname?: string; joinUrl?: string; locale?: string;
@@ -169,7 +169,6 @@ export default function App() {
                 <p className="mt-2 break-words text-xs text-slate-400">{selectedServer.discordUrl || selectedServer.address || "ข้อมูลติดต่อยังไม่ระบุ"}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-300">
                   <span className="inline-flex items-center gap-1.5"><Users size={13}/>{selectedServer.players.toLocaleString("th-TH")} / {selectedServer.maxPlayers.toLocaleString("th-TH")}</span>
-                  <span className="text-slate-600">•</span><span>CFX ID: {selectedServer.id}</span>
                   {selectedServer.locale && <><span className="text-slate-600">•</span><span>{selectedServer.locale}</span></>}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
