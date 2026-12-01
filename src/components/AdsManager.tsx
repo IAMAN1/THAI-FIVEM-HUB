@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Megaphone, Plus, Eye, MousePointerClick, Clock3, X } from 'lucide-react'
+import { ArrowLeft, Megaphone, Plus, Eye, MousePointerClick, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type ServerOption = { id: string; name: string }
