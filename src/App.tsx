@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Search, SlidersHorizontal, ChevronDown, ArrowUpRight, Users, Star, ShieldCheck,
-  Gamepad2, Menu, X, Zap, Heart, Globe2, Clock3, Radio, Plus, Server,
-  LayoutGrid, TrendingUp, Sparkles, ChevronRight, Wifi, ExternalLink
+  Gamepad2, Menu, X, Zap, Heart, Globe2, Plus, Server, Sparkles, ChevronRight
 } from 'lucide-react'
 
 type ServerItem = {
@@ -22,8 +21,6 @@ const sampleServers: ServerItem[] = [
 ]
 
 const categories = ['ทั้งหมด', 'Serious RP', 'Semi Serious', 'Casual RP', 'Open World']
-const fmt = (n: number) => new Intl.NumberFormat('th-TH').format(n)
-
 function ServerCard({ server, index }: { server: ServerItem; index: number }) {
   const [saved, setSaved] = useState(false)
   const connect = () => {
