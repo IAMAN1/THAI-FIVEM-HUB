@@ -21,13 +21,8 @@ const sampleServers: ServerItem[] = [
 ]
 
 const categories = ['ทั้งหมด', 'Serious RP', 'Semi Serious', 'Casual RP', 'Open World']
-function ServerCard({ server, index }: { server: ServerItem; index: number }) {
+function ServerCard({ server, index, onDetails }: { server: ServerItem; index: number; onDetails: (server: ServerItem) => void }) {
   const [saved, setSaved] = useState(false)
-  const connect = () => {
-    // Demo addresses are intentionally non-routable; never create a connect URI for them.
-    if (server.address.endsWith('.example.com:30120')) return
-    if (/^[a-z0-9.-]+:\\d{1,5}$/i.test(server.address)) window.location.href = `fivem://connect/${server.address}`
-  }
   return <motion.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .05 }} className="group overflow-hidden rounded-2xl border border-white/[.08] bg-[#111722] transition hover:-translate-y-1 hover:border-blue-400/40 hover:shadow-[0_18px_55px_rgba(0,0,0,.3)]">
     <div className="relative h-40 overflow-hidden">
       <img src={server.image} alt="" className="h-full w-full object-cover opacity-65 transition duration-700 group-hover:scale-105 group-hover:opacity-80" />
@@ -48,7 +43,7 @@ function ServerCard({ server, index }: { server: ServerItem; index: number }) {
       </div>
       <div className="mt-3 flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs text-slate-300"><Users size={14} className="text-blue-400"/><b>{server.players}</b><span className="text-slate-500">/ {server.maxPlayers} ผู้เล่น</span></div>
-        <button onClick={connect} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-400">ดูรายละเอียด <ArrowUpRight size={14}/></button>
+        <button onClick={() => onDetails(server)} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-400">ดูรายละเอียด <ArrowUpRight size={14}/></button>
       </div>
     </div>
   </motion.article>
@@ -59,6 +54,7 @@ export default function App() {
   const [category, setCategory] = useState('ทั้งหมด')
   const [sort, setSort] = useState('แนะนำ')
   const [mobileMenu, setMobileMenu] = useState(false)
+  const [selectedServer, setSelectedServer] = useState<ServerItem | null>(null)
   const filtered = useMemo(() => sampleServers.filter(s => (category === 'ทั้งหมด' || s.category === category) && (s.name + s.description + s.tags.join(' ')).toLowerCase().includes(query.toLowerCase())).sort((a,b) => sort === 'คะแนนสูงสุด' ? b.rating-a.rating : sort === 'ผู้เล่นมากสุด' ? b.players-a.players : Number(b.featured)-Number(a.featured)), [query, category, sort])
   return <div className="min-h-screen bg-[#0b0d12] text-slate-100">
     <div className="pointer-events-none fixed inset-0 bg-grid opacity-40" />
@@ -99,12 +95,18 @@ export default function App() {
       <section id="servers" className="mx-auto max-w-7xl px-5 pb-20 pt-16 lg:px-8">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-[10px] font-semibold tracking-[.22em] text-blue-400">DISCOVER YOUR NEXT CITY</p><h2 className="mt-1 text-2xl font-bold">เซิร์ฟเวอร์ที่น่าสนใจ</h2><p className="mt-2 text-xs text-slate-500">เลือกดูเซิร์ฟเวอร์ FiveM ที่ตรงกับสไตล์ของคุณ</p></div><div className="flex items-center gap-2"><span className="rounded-lg border border-amber-400/20 bg-amber-400/[.06] px-2.5 py-2 text-[10px] text-amber-300">DEMO DATA</span><button className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#111722] px-3 py-2.5 text-xs text-slate-300"><SlidersHorizontal size={14}/> ตัวกรอง</button><label className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#111722] px-3 py-2.5 text-xs text-slate-300"><select value={sort} onChange={e=>setSort(e.target.value)} className="bg-transparent outline-none"><option className="bg-[#111722]">แนะนำ</option><option className="bg-[#111722]">คะแนนสูงสุด</option><option className="bg-[#111722]">ผู้เล่นมากสุด</option></select><ChevronDown size={13}/></label></div></div>
         <div className="mt-7 flex gap-2 overflow-x-auto pb-2">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={`whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition ${category===c?'bg-blue-500 text-white shadow-lg shadow-blue-500/15':'border border-white/[.07] bg-[#111722] text-slate-400 hover:text-white'}`}>{c}</button>)}</div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((s,i)=><ServerCard key={s.id} server={s} index={i}/>)}</div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((s,i)=><ServerCard key={s.id} server={s} index={i} onDetails={setSelectedServer}/>)}</div>
         {filtered.length===0 && <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center"><Search size={28} className="mx-auto text-slate-600"/><p className="mt-3 text-sm text-slate-300">ไม่พบเซิร์ฟเวอร์ที่ตรงกับการค้นหา</p><button onClick={()=>{setQuery('');setCategory('ทั้งหมด')}} className="mt-3 text-xs text-blue-400">ล้างตัวกรอง</button></div>}
         <div className="mt-8 flex justify-center"><button className="rounded-xl border border-white/10 px-6 py-3 text-xs font-medium text-slate-300 transition hover:border-blue-400/40 hover:text-white">ดูเซิร์ฟเวอร์ทั้งหมด <ChevronRight size={14} className="ml-1 inline"/></button></div>
       </section>
       <section id="about" className="border-y border-white/[.06] bg-[#0e131c]"><div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-5 py-12 text-center sm:flex-row sm:text-left lg:px-8"><div><div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-blue-400"><Zap size={14}/> FOR SERVER OWNERS</div><h2 className="mt-2 text-2xl font-bold">มีเซิร์ฟเวอร์ FiveM เป็นของคุณเอง?</h2><p className="mt-2 max-w-xl text-sm text-slate-400">เพิ่มเมืองของคุณเข้าสู่ไดเรกทอรี ให้ผู้เล่นค้นพบและเติบโตไปพร้อมกับคอมมูนิตี้</p></div><button className="shrink-0 rounded-xl bg-blue-500 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-400">ลงทะเบียนเซิร์ฟเวอร์ <ArrowUpRight size={15} className="ml-1 inline"/></button></div></section>
     </main>
+    {selectedServer && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => setSelectedServer(null)}>
+      <div role="dialog" aria-modal="true" aria-label={selectedServer.name} onClick={e => e.stopPropagation()} className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#111722] shadow-2xl">
+        <div className="relative h-44"><img src={selectedServer.image} alt="" className="h-full w-full object-cover opacity-60"/><div className="absolute inset-0 bg-gradient-to-t from-[#111722] to-transparent"/><button onClick={() => setSelectedServer(null)} aria-label="ปิด" className="absolute right-3 top-3 rounded-full bg-black/50 p-2"><X size={18}/></button><h2 className="absolute bottom-4 left-5 text-2xl font-bold">{selectedServer.name}</h2></div>
+        <div className="p-5"><span className="rounded-md border border-amber-400/20 bg-amber-400/[.06] px-2 py-1 text-[10px] font-semibold text-amber-300">DEMO SERVER PROFILE</span><p className="mt-4 text-sm leading-7 text-slate-300">{selectedServer.description}</p><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">ประเภทเซิร์ฟเวอร์</p><p className="mt-1 text-sm font-semibold">{selectedServer.category}</p></div><div className="rounded-lg bg-white/[.04] p-3"><p className="text-[10px] text-slate-500">คะแนนตัวอย่าง</p><p className="mt-1 text-sm font-semibold text-amber-300">★ {selectedServer.rating.toFixed(1)} / 5</p></div></div><p className="mt-4 text-xs leading-6 text-slate-500">ข้อมูลนี้เป็นข้อมูลตัวอย่างเพื่อแสดงรูปแบบหน้าโปรไฟล์ ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์จริงหรือระบบตรวจสอบ Cfx.re</p><button onClick={() => setSelectedServer(null)} className="mt-4 w-full rounded-lg bg-blue-500 py-3 text-sm font-semibold hover:bg-blue-400">ปิดรายละเอียด</button></div>
+      </div>
+    </div>}
     <footer className="relative mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-7 text-center sm:flex-row sm:text-left lg:px-8"><div className="flex items-center gap-2"><Gamepad2 size={18} className="text-blue-400"/><span className="text-xs font-bold tracking-widest">THAI FIVEM HUB</span></div><p className="text-[10px] text-slate-600">© {new Date().getFullYear()} THAI FIVEM HUB. Community-driven FiveM directory.</p><p className="text-[10px] text-slate-600">ไม่เกี่ยวข้องหรือได้รับการรับรองจาก Cfx.re / Rockstar Games</p></footer>
   </div>
 }
