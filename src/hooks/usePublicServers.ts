@@ -27,32 +27,32 @@ export type DirectoryServer = {
   websiteUrl: string
 }
 
-type FiveMServer = {
+type ServerDbRow = {
   id: string
   name: string
-  online: boolean
-  players: number
-  maxPlayers: number
-  country?: string
-  locale?: string
-  gametype?: string | null
-  mapname?: string | null
-  tags?: string[]
-  iconUrl?: string
-  connect?: { endpoint?: string | null; joinUrl?: string }
+  description: string
+  short_description: string | null
+  cfx_server_id: string | null
+  connect_address: string | null
+  max_players: number | null
+  players_online: number
+  is_online: boolean
+  country_code: string | null
+  game_type: string | null
+  map_name: string | null
+  tags: string[] | null
+  logo_url: string | null
+  banner_url: string | null
+  discord_url: string | null
+  website_url: string | null
+  verification_status: string
+  is_featured: boolean
+  last_synced_at: string | null
+  source: 'owner' | 'cfx'
 }
 
-type FiveMListResponse = {
-  servers?: FiveMServer[]
-  total?: number
-  offset?: number
-  limit?: number
-  data?: { updatedAt?: string }
-  error?: string
-}
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
 const PAGE_SIZE = 50
+const DIRECTORY_FIELDS = 'id,name,description,short_description,cfx_server_id,connect_address,max_players,players_online,is_online,country_code,game_type,map_name,tags,logo_url,banner_url,discord_url,website_url,verification_status,is_featured,last_synced_at,source'
 
 function inferCategory(gametype: string, tags: string[]) {
   const text = (gametype + ' ' + tags.join(' ')).toLowerCase()
@@ -62,70 +62,74 @@ function inferCategory(gametype: string, tags: string[]) {
   return 'Open World'
 }
 
-function mapServer(server: FiveMServer, updatedAt: string): DirectoryServer {
-  const tags = server.tags || []
-  const gametype = server.gametype || ''
-  return {
-    id: server.id,
-    name: server.name,
-    description: [gametype, server.mapname].filter(Boolean).join(' • ') || 'เซิร์ฟเวอร์ FiveM จากรายการสาธารณะ Cfx.re',
-    category: inferCategory(gametype, tags),
-    tags,
-    players: server.players || 0,
-    maxPlayers: server.maxPlayers || 0,
-    rating: 0,
-    reviews: 0,
-    verified: false,
-    featured: false,
-    image: '',
-    logo: server.iconUrl || '',
-    discordUrl: '',
-    websiteUrl: '',
-    address: server.connect?.endpoint || '',
-    updated: updatedAt,
-    online: server.online,
-    country: server.country || 'TH',
-    gametype,
-    mapname: server.mapname || '',
-    joinUrl: server.connect?.joinUrl || `https://cfx.re/join/${server.id}`,
-    locale: server.locale || '',
-  }
-}
-
 async function fetchServers(query: string, offset: number) {
-  if (!supabaseUrl) throw new Error('Supabase URL is not configured')
-  const params = new URLSearchParams({ country: 'TH', limit: String(PAGE_SIZE), offset: String(offset) })
-  if (query.trim()) params.set('q', query.trim())
-  const response = await fetch(`${supabaseUrl}/functions/v1/fivem-directory?${params.toString()}`)
-  const payload = await response.json() as FiveMListResponse
-  if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`)
-  const updatedAt = payload.data?.updatedAt || ''
-  let mediaRows: Array<{ cfx_server_id: string | null; logo_url: string | null; banner_url: string | null; short_description: string | null; description: string | null; discord_url: string | null; website_url: string | null }> = []
-  if (supabase) {
-    const { data } = await supabase
-      .from('servers')
+  if (!supabase) throw new Error('Supabase is not configured')
+
+  let directoryQuery = supabase
+    .from('servers')
+    .select(DIRECTORY_FIELDS, { count: 'exact' })
+    .eq('source', 'cfx')
+    .eq('visibility', 'published')
+    .order('players_online', { ascending: false })
+    .range(offset, offset + PAGE_SIZE - 1)
+
+  const search = query.trim().replace(/[,%()]/g, ' ').replace(/\s+/g, ' ')
+  if (search) {
+    directoryQuery = directoryQuery.or(`name.ilike.%${search}%,description.ilike.%${search}%,cfx_server_id.ilike.%${search}%`)
+  }
+
+  const [{ data, error, count }, { data: ownerRows, error: ownerError }] = await Promise.all([
+    directoryQuery,
+    supabase.from('servers')
       .select('cfx_server_id,logo_url,banner_url,short_description,description,discord_url,website_url')
+      .eq('source', 'owner')
       .eq('visibility', 'published')
-      .not('cfx_server_id', 'is', null)
-    mediaRows = (data || []) as typeof mediaRows
-  }
-  const mediaById = new Map(mediaRows.map(row => [row.cfx_server_id, row]))
-  return {
-    servers: (payload.servers || []).map(server => {
-      const mapped = mapServer(server, updatedAt)
-      const media = mediaById.get(server.id)
+      .not('cfx_server_id', 'is', null),
+  ])
+
+  if (error) throw new Error(error.message)
+  if (ownerError) throw new Error(ownerError.message)
+
+  const ownerMedia = new Map((ownerRows || []).map((row) => [row.cfx_server_id, row]))
+  const rows = (data || []) as unknown as ServerDbRow[]
+  const servers: DirectoryServer[] = rows
+    .filter((row) => row.cfx_server_id)
+    .map((row) => {
+      const owner = ownerMedia.get(row.cfx_server_id!)
+      const tags = row.tags || []
+      const gametype = row.game_type || ''
       return {
-        ...mapped,
-        image: media?.banner_url || '',
-        logo: media?.logo_url || mapped.logo,
-        description: media?.short_description || media?.description || mapped.description,
-        discordUrl: media?.discord_url || '',
-        websiteUrl: media?.website_url || '',
+        id: row.cfx_server_id!,
+        name: row.name,
+        description: owner?.short_description || owner?.description || row.short_description || row.description || 'เซิร์ฟเวอร์ FiveM จาก Cfx.re',
+        category: inferCategory(gametype, tags),
+        tags,
+        players: row.players_online || 0,
+        maxPlayers: row.max_players || 0,
+        rating: 0,
+        reviews: 0,
+        verified: row.verification_status === 'verified',
+        featured: row.is_featured,
+        image: owner?.banner_url || row.banner_url || '',
+        logo: owner?.logo_url || row.logo_url || '',
+        address: row.connect_address || '',
+        updated: row.last_synced_at || '',
+        online: row.is_online,
+        country: row.country_code || 'TH',
+        gametype,
+        mapname: row.map_name || '',
+        joinUrl: `https://cfx.re/join/${row.cfx_server_id}`,
+        locale: row.country_code || 'TH',
+        discordUrl: owner?.discord_url || row.discord_url || '',
+        websiteUrl: owner?.website_url || row.website_url || '',
       }
-    }),
-    total: payload.total || 0,
-    updatedAt,
-  }
+    })
+
+  const updatedAt = rows.reduce((latest, row) => {
+    if (!row.last_synced_at) return latest
+    return !latest || row.last_synced_at > latest ? row.last_synced_at : latest
+  }, '')
+  return { servers, total: count || 0, updatedAt }
 }
 
 export function usePublicServers(query = '') {
@@ -138,24 +142,43 @@ export function usePublicServers(query = '') {
 
   useEffect(() => {
     let active = true
-    const timer = setTimeout(async () => {
+    const load = async () => {
       setLoading(true)
       setError('')
       try {
-        const result = await fetchServers(query, 0)
+        const cached = await fetchServers(query, 0)
         if (!active) return
-        setServers(result.servers)
-        setTotal(result.total)
-        setUpdatedAt(result.updatedAt)
+        setServers(cached.servers)
+        setTotal(cached.total)
+        setUpdatedAt(cached.updatedAt)
+        setLoading(false)
+
+        // Refresh the cached directory in the background. Users see database results first.
+        if (supabase) {
+          void (async () => {
+            await supabase.functions.invoke('fivem-directory', { body: { action: 'sync' } })
+            if (!active) return
+            try {
+              const refreshed = await fetchServers(query, 0)
+              if (!active) return
+              setServers(refreshed.servers)
+              setTotal(refreshed.total)
+              setUpdatedAt(refreshed.updatedAt)
+            } catch {
+              // Keep serving the last successful database snapshot.
+            }
+          })()
+        }
       } catch (err) {
         if (active) {
           setServers([])
-          setError(err instanceof Error ? err.message : 'โหลดรายการเซิร์ฟเวอร์ไม่สำเร็จ')
+          setError(err instanceof Error ? err.message : 'โหลดรายการเซิร์ฟเวอร์จากฐานข้อมูลไม่สำเร็จ')
+          setLoading(false)
         }
-      } finally {
-        if (active) setLoading(false)
       }
-    }, 300)
+    }
+
+    const timer = setTimeout(() => { void load() }, 150)
     return () => { active = false; clearTimeout(timer) }
   }, [query])
 
@@ -167,7 +190,7 @@ export function usePublicServers(query = '') {
       const result = await fetchServers(query, servers.length)
       setServers(current => [...current, ...result.servers])
       setTotal(result.total)
-      setUpdatedAt(result.updatedAt)
+      setUpdatedAt(result.updatedAt || updatedAt)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'โหลดข้อมูลเพิ่มเติมไม่สำเร็จ')
     } finally {
