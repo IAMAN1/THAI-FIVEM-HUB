@@ -14,7 +14,7 @@ export default function AuthModal({ onClose }: Props) {
     setError('')
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: 'https://thai-fivem-hub.pages.dev' },
     })
     if (authError) {
       setError(authError.message)
