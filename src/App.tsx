@@ -107,8 +107,8 @@ export default function App() {
         </div>
         <div className="mt-5 flex items-center justify-between"><p className="text-xs text-slate-500">{'LIVE CFX LIST · '}พบ {filtered.length} เซิร์ฟเวอร์</p><a href="/categories" className="text-xs text-blue-400 hover:text-blue-300">ดูหมวดหมู่ทั้งหมด <ChevronRight size={13} className="inline"/></a></div>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((s,i)=><ServerCard key={s.id} server={s} index={i} onDetails={setSelectedServer}/>)}</div>
-        {isSupabaseConfigured && serversLoading && <p className="py-12 text-center text-sm text-slate-400">กำลังโหลดเซิร์ฟเวอร์จากฐานข้อมูล…</p>}
-        {isSupabaseConfigured && serversError && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300">โหลดข้อมูลเซิร์ฟเวอร์ไม่สำเร็จ: {serversError}</p>}
+        {serversLoading && <p className="py-12 text-center text-sm text-slate-400">กำลังโหลดรายการเซิร์ฟเวอร์จาก Cfx.re…</p>}
+        {serversError && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300">โหลดข้อมูลเซิร์ฟเวอร์ไม่สำเร็จ: {serversError}</p>}
         {filtered.length===0 && !serversLoading && <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center"><Search size={28} className="mx-auto text-slate-600"/><p className="mt-3 text-sm text-slate-300">ไม่พบเซิร์ฟเวอร์ที่ตรงกับการค้นหา</p><button onClick={()=>{setQuery('');setCategory('ทั้งหมด')}} className="mt-3 text-xs text-blue-400">ล้างตัวกรอง</button></div>}
       </section>}
       {page === 'categories' && <section className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
