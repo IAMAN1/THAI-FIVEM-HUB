@@ -159,7 +159,7 @@ export default function App() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-black/10"/>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#151515]"><div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
-          <section className="min-w-0">
+          <section className="relative min-w-0">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               {selectedServer.logo && <img src={selectedServer.logo} alt={selectedServer.name + " logo"} className="h-20 w-20 shrink-0 rounded-md border border-white/10 bg-black/30 object-contain p-1"/>}
               <div className="min-w-0 flex-1">
@@ -178,7 +178,8 @@ export default function App() {
                 <a href={selectedServer.joinUrl || ("https://cfx.re/join/" + selectedServer.id)} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-w-36 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-500/20 px-6 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30">Connect <ArrowUpRight size={13} className="ml-1"/></a>
               </div>
             </div>
-            {selectedServer.description && <div className="mt-7 border-t border-white/10 pt-5"><h4 className="text-xs font-semibold text-slate-300">รายละเอียดเซิร์ฟเวอร์</h4><p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-400">{selectedServer.description}</p></div>}\n            <ServerCommunity serverId={selectedServer.dbId} userId={user?.id} onRequireLogin={() => setShowAuth(true)}/>
+            {selectedServer.description && <div className="mt-7 border-t border-white/10 pt-5"><h4 className="text-xs font-semibold text-slate-300">รายละเอียดเซิร์ฟเวอร์</h4><p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-400">{selectedServer.description.split("\\n").join(" ").split("\n").join(" ").trim()}</p></div>}
+            <ServerCommunity serverId={selectedServer.dbId} userId={user?.id} onRequireLogin={() => setShowAuth(true)}/>
           </section>
           <aside className="border-t border-white/10 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
             <div className="flex items-center gap-2 border-b border-white/15 pb-2">
@@ -187,7 +188,7 @@ export default function App() {
             </div>
             {detailsLoading ? <p className="mt-3 text-xs text-slate-500">กำลังโหลดรายละเอียด...</p> : Object.keys(serverDetails).length ? (
               <dl className="mt-3 space-y-2.5 text-xs">
-                {Object.entries(serverDetails).filter(([key, value]) => { const normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, ""); return value != null && String(value).trim() !== "" && !["tags", "resources", "bannerconnecting", "bannerdetail", "iconurl"].includes(normalizedKey); }).slice(0, 8).map(([key, value]) => {
+                {Object.entries(serverDetails).filter(([key, value]) => { const normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, ""); const allowed = ["gamename", "languages", "locale", "onesyncenabled", "peakplayers", "premium", "svprojectname", "svprojectdesc", "svhostname", "svmaxclients", "gametype", "mapname"]; return value != null && String(value).trim() !== "" && allowed.includes(normalizedKey); }).slice(0, 8).map(([key, value]) => {
                   const label = key.replace("sv_", "").replaceAll("_", " ").replaceAll("-", " ").split(" ").map(part => part ? part[0].toUpperCase() + part.slice(1) : "").join(" ");
                   const text = Array.isArray(value) ? value.join(", ") : String(value);
                   const isUrl = text.startsWith("https://") || text.startsWith("http://");
