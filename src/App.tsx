@@ -43,7 +43,7 @@ function ServerCard({ server, index }: { server: ServerItem; index: number }) {
       <p className="min-h-[42px] text-sm leading-6 text-slate-400">{server.description}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">{server.tags.map(tag => <span key={tag} className="rounded-md border border-white/[.07] bg-white/[.035] px-2 py-1 text-[10px] text-slate-400">{tag}</span>)}</div>
       <div className="mt-4 flex items-center justify-between border-t border-white/[.07] pt-3">
-        <div className="flex items-center gap-3 text-xs text-slate-400"><span className="inline-flex items-center gap-1 text-amber-300"><Star size={13} fill="currentColor"/>{server.rating.toFixed(1)}</span><span>{fmt(server.reviews)} รีวิว</span></div>
+        <div className="flex items-center gap-3 text-xs text-slate-400"><span className="inline-flex items-center gap-1 text-amber-300"><Star size={13} fill="currentColor"/>{server.rating.toFixed(1)}</span><span>{server.reviews.toLocaleString('th-TH')} รีวิว</span></div>
         <span className="text-[11px] text-slate-500">ตัวอย่าง UI</span>
       </div>
       <div className="mt-3 flex items-center justify-between">
