@@ -40,8 +40,13 @@ Copy `.env.example` to `.env.local` and fill in the public Supabase project URL 
 - [x] Sample data is explicitly labeled; no fake live statistics are presented
 - [x] Initial PostgreSQL schema and RLS policies
 - [x] Auth signup profile trigger with default least-privilege role
-- [ ] Supabase client, Auth UI, Storage policies, and deployment configuration
-- [ ] Owner dashboard and server CRUD
+- [x] Supabase browser client with publishable-key support
+- [x] Email/password sign-up and sign-in UI
+- [x] Google and Discord OAuth entry points (provider credentials must be enabled in Supabase)
+- [x] Owner dashboard with server create, list, edit, and delete
+- [x] Storage bucket and owner-scoped asset policies
+- [ ] Upload controls for server branding assets
+- [ ] Deployment configuration
 - [ ] Trusted server-side FiveM status polling, caching, and history
 - [ ] Reviews, favorites, reports, moderation, and subscriptions
 
