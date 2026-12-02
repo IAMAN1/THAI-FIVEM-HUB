@@ -95,7 +95,7 @@ export default function App() {
     <div className="pointer-events-none fixed inset-0 bg-grid opacity-40" />
     <header className="sticky top-0 z-40 border-b border-white/[.07] bg-[#0b0d12]/90 backdrop-blur-xl">
       <div className="relative mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
-        <a href="/" className="flex items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-blue-400/30 bg-gradient-to-br from-blue-500 to-cyan-500 text-sm font-black tracking-tight text-white shadow-lg shadow-blue-500/20">FCT</div><div><p className="text-[15px] font-extrabold tracking-[.12em]">FiveM <span className="text-blue-400">COMMUNITY</span></p><p className="text-[9px] tracking-[.22em] text-slate-500">THAILAND</p></div></a>
+        <a href="/" aria-label="FiveM Community Thailand" className="flex items-center"><span className="text-lg font-extrabold tracking-tight text-white">FiveM Community Thailand</span></a>
         <nav className="hidden items-center gap-8 text-sm md:flex">
           <a className={navClass('home')} href="/">หน้าหลัก</a>
           <a className={navClass('search')} href="/search">ค้นหาเซิร์ฟเวอร์</a>
