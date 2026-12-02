@@ -1,8 +1,8 @@
-# THAI FIVEM HUB
+# FiveM Community Thailand (FCT)
 
-**Thailand's FiveM Server Directory & Community Platform**
+**FiveM Server Directory & Community Platform in Thailand**
 
-A community-first directory for discovering, comparing, and connecting to FiveM roleplay servers in Thailand.
+A community-first platform for discovering, comparing, reviewing, and connecting with FiveM roleplay communities in Thailand.
 
 ## Tech stack
 
