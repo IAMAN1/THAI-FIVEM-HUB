@@ -42,3 +42,6 @@ export default function SitePopup() {
         {popup.message && <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-300">{popup.message}</p>}
         {popup.button_text && popup.button_url && <div className="mt-7"><a href={popup.button_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-400">{popup.button_text}<ArrowUpRight size={16}/></a></div>}
       </div>}
+    </section>
+  </div>
+}
