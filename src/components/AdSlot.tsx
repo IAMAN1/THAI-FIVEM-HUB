@@ -27,7 +27,10 @@ export default function AdSlot({ placement, className = '' }: Props) {
     if (!ad || !supabase) return
     void supabase.rpc('record_advertisement_event', { p_advertisement_id: ad.id, p_event_type: 'impression', p_visitor_key: visitorKey() })
   }, [ad])
-  if (!ad) return null
+  if (!ad) {
+    if (placement !== "home_left" && placement !== "home_right") return null
+    return <div aria-label={placement === "home_left" ? "พื้นที่โฆษณาด้านซ้าย" : "พื้นที่โฆษณาด้านขวา"} className={`flex aspect-[1/2] min-h-[420px] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/15 bg-[#101722]/70 px-5 text-center ${className}`}><span className="rounded-md border border-white/10 bg-white/[.04] px-2.5 py-1 text-[9px] font-bold tracking-[.2em] text-slate-500">ADVERTISEMENT</span><span className="mt-4 text-sm font-semibold text-slate-400">พื้นที่โฆษณา{placement === "home_left" ? "ด้านซ้าย" : "ด้านขวา"}</span><span className="mt-2 text-[11px] leading-5 text-slate-600">300 × 600 px</span></div>
+  }
   return <a href={ad.target_url} target="_blank" rel="sponsored noopener noreferrer"
     onClick={() => { if (supabase) void supabase.rpc('record_advertisement_event', { p_advertisement_id: ad.id, p_event_type: 'click', p_visitor_key: visitorKey() }) }}
     className={`group relative block overflow-hidden rounded-2xl border border-white/10 bg-[#111722] transition hover:border-blue-400/40 ${className}`}>
