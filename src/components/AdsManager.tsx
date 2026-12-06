@@ -8,7 +8,7 @@ type Campaign = {
   target_url: string | null; placement: string; starts_at: string; ends_at: string; status: string;
   is_active: boolean; rejection_reason: string | null; created_at: string
 }
-type Props = { userId: string; onClose: () => void }
+type Props = { userId: string; onClose: () => void; staffMode?: boolean }
 const placements = [
   { value: 'home_left', label: 'หน้าแรก — พื้นที่โฆษณาด้านซ้าย' },
   { value: 'home_right', label: 'หน้าแรก — พื้นที่โฆษณาด้านขวา' },
@@ -19,7 +19,7 @@ const placements = [
 const localDate = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 const statusLabel: Record<string, string> = { pending: 'รอตรวจสอบ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ', paused: 'หยุดชั่วคราว', expired: 'หมดเวลา' }
 
-export default function AdsManager({ userId, onClose }: Props) {
+export default function AdsManager({ userId, onClose, staffMode = false }: Props) {
   const [servers, setServers] = useState<ServerOption[]>([])
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
   const [metrics, setMetrics] = useState<Record<string, { impressions: number; clicks: number }>>({})
@@ -38,7 +38,7 @@ export default function AdsManager({ userId, onClose }: Props) {
     if (!supabase) return
     setLoading(true); setError('')
     const [serverResult, campaignResult] = await Promise.all([
-      supabase.from('servers').select('id,name').eq('owner_id', userId).eq('visibility', 'published').order('name'),
+      (staffMode ? supabase.from('servers').select('id,name').eq('visibility', 'published') : supabase.from('servers').select('id,name').eq('owner_id', userId).eq('visibility', 'published')).order('name'),
       supabase.from('advertisements').select('id,server_id,title,description,image_url,target_url,placement,starts_at,ends_at,status,is_active,rejection_reason,created_at').order('created_at', { ascending: false }),
     ])
     if (serverResult.error) setError(serverResult.error.message)
@@ -67,7 +67,7 @@ export default function AdsManager({ userId, onClose }: Props) {
     setLoading(false)
   }
 
-  useEffect(() => { void load() }, [userId])
+  useEffect(() => { void load() }, [userId, staffMode])
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -82,7 +82,7 @@ export default function AdsManager({ userId, onClose }: Props) {
     })
     if (insertError) setError(insertError.message)
     else {
-      setShowForm(false); setNotice('ส่งคำขอโฆษณาแล้ว ระบบจะแสดงผลหลังทีมงานตรวจสอบและอนุมัติ')
+      setShowForm(false); setNotice(staffMode ? 'สร้างแคมเปญแล้ว ส่งเข้าคิวอนุมัติเพื่อเผยแพร่' : 'ส่งคำขอโฆษณาแล้ว ระบบจะแสดงผลหลังทีมงานตรวจสอบและอนุมัติ')
       setForm(v => ({ ...v, title: '', description: '', image_url: '', target_url: '' }))
       await load()
     }
@@ -90,13 +90,13 @@ export default function AdsManager({ userId, onClose }: Props) {
   }
 
   return <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#090d15] text-slate-100">
-    <header className="sticky top-0 z-10 border-b border-white/10 bg-[#090d15]/90 backdrop-blur"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><button onClick={onClose} className="flex items-center gap-2 text-sm text-slate-400 hover:text-white"><ArrowLeft size={17}/> กลับแดชบอร์ด</button><p className="text-xs font-bold tracking-widest">ADS & PROMOTION</p><button onClick={onClose} aria-label="ปิด" className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={18}/></button></div></header>
+    <header className="sticky top-0 z-10 border-b border-white/10 bg-[#090d15]/90 backdrop-blur"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><button onClick={onClose} className="flex items-center gap-2 text-sm text-slate-400 hover:text-white"><ArrowLeft size={17}/> กลับแดชบอร์ด</button><p className="text-xs font-bold tracking-widest">{staffMode ? "ADMIN · ADVERTISEMENT MANAGER" : "ADS & PROMOTION"}</p><button onClick={onClose} aria-label="ปิด" className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={18}/></button></div></header>
     <main className="mx-auto max-w-6xl px-5 py-10">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-[10px] font-bold tracking-[.22em] text-cyan-300">GROW YOUR COMMUNITY</p><h1 className="mt-2 text-3xl font-bold">โฆษณาและโปรโมท</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">สร้างแคมเปญเพื่อเพิ่มการมองเห็นให้เซิร์ฟเวอร์ ติดตามยอดแสดงผลและยอดคลิกได้ในที่เดียว</p></div><button onClick={() => { setShowForm(v => !v); setError('') }} disabled={!servers.length} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold hover:bg-blue-400 disabled:opacity-40"><Plus size={17}/> สร้างแคมเปญ</button></div>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-[10px] font-bold tracking-[.22em] text-cyan-300">GROW YOUR COMMUNITY</p><h1 className="mt-2 text-3xl font-bold">โฆษณาและโปรโมท</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">{staffMode ? 'สร้างและจัดการแคมเปญโฆษณาทุกเซิร์ฟเวอร์ ติดตามผลได้จากที่เดียว' : 'สร้างแคมเปญเพื่อเพิ่มการมองเห็นให้เซิร์ฟเวอร์ ติดตามยอดแสดงผลและยอดคลิกได้ในที่เดียว'}</p></div><button onClick={() => { setShowForm(v => !v); setError('') }} disabled={!servers.length} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold hover:bg-blue-400 disabled:opacity-40"><Plus size={17}/> สร้างแคมเปญ</button></div>
       <div className="mt-7 grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-white/10 bg-[#111722] p-4"><p className="text-xs text-slate-500">แคมเปญทั้งหมด</p><p className="mt-2 text-2xl font-bold">{campaigns.length}</p></div><div className="rounded-xl border border-white/10 bg-[#111722] p-4"><p className="text-xs text-slate-500">ยอดแสดงผล</p><p className="mt-2 text-2xl font-bold">{Object.values(metrics).reduce((n,m)=>n+m.impressions,0).toLocaleString('th-TH')}</p></div><div className="rounded-xl border border-white/10 bg-[#111722] p-4"><p className="text-xs text-slate-500">ยอดคลิก</p><p className="mt-2 text-2xl font-bold">{Object.values(metrics).reduce((n,m)=>n+m.clicks,0).toLocaleString('th-TH')}</p></div></div>
       {error && <p role="alert" className="mt-5 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
       {notice && <p role="status" className="mt-5 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-300">{notice}</p>}
-      {showForm && <form onSubmit={e=>void submit(e)} className="mt-7 rounded-2xl border border-blue-400/20 bg-[#111722] p-5"><div className="mb-5 flex items-center justify-between"><h2 className="font-bold">สร้างคำขอโฆษณา</h2><button type="button" onClick={()=>setShowForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={17}/></button></div>
+      {showForm && <form onSubmit={e=>void submit(e)} className="mt-7 rounded-2xl border border-blue-400/20 bg-[#111722] p-5"><div className="mb-5 flex items-center justify-between"><h2 className="font-bold">{staffMode ? 'สร้างโฆษณาใหม่' : 'สร้างคำขอโฆษณา'}</h2><button type="button" onClick={()=>setShowForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={17}/></button></div>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="text-xs text-slate-400">เซิร์ฟเวอร์ที่ต้องการโปรโมท *<select required value={form.server_id} onChange={e=>setForm(v=>({...v,server_id:e.target.value}))} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white"><option value="">เลือกเซิร์ฟเวอร์</option>{servers.map(server=><option key={server.id} value={server.id}>{server.name}</option>)}</select></label>
           <label className="text-xs text-slate-400">ตำแหน่งโฆษณา *<select value={form.placement} onChange={e=>setForm(v=>({...v,placement:e.target.value}))} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white">{placements.map(p=><option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
@@ -108,10 +108,10 @@ export default function AdsManager({ userId, onClose }: Props) {
           <label className="text-xs text-slate-400">สิ้นสุดเมื่อ *<input required type="datetime-local" value={form.ends_at} onChange={e=>setForm(v=>({...v,ends_at:e.target.value}))} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white"/></label>
         </div>
         <p className="mt-4 rounded-lg border border-amber-400/15 bg-amber-400/5 p-3 text-xs leading-5 text-amber-200">หลังส่งคำขอ แคมเปญจะอยู่ในสถานะรอตรวจสอบ และยังไม่แสดงบนเว็บไซต์จนกว่าทีมงานจะอนุมัติ การชำระเงินและราคาแพ็กเกจจะเปิดใช้ภายหลัง</p>
-        <div className="mt-5 flex justify-end"><button disabled={busy} className="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-bold disabled:opacity-50">{busy ? 'กำลังส่ง...' : 'ส่งคำขอโปรโมท'}</button></div>
+        <div className="mt-5 flex justify-end"><button disabled={busy} className="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-bold disabled:opacity-50">{busy ? 'กำลังส่ง...' : '{staffMode ? 'สร้างโฆษณา (รออนุมัติ)' : 'ส่งคำขอโปรโมท'}'}</button></div>
       </form>}
-      <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#111722]"><div className="flex items-center justify-between border-b border-white/10 p-5"><div><h2 className="font-bold">แคมเปญของฉัน</h2><p className="mt-1 text-xs text-slate-500">{campaigns.length} รายการ</p></div><Megaphone className="text-cyan-300"/></div>
-        {loading ? <p className="p-10 text-center text-sm text-slate-400">กำลังโหลด...</p> : campaigns.length===0 ? <div className="p-12 text-center"><Megaphone size={28} className="mx-auto text-slate-600"/><p className="mt-3 text-sm text-slate-300">ยังไม่มีแคมเปญโฆษณา</p></div> : <div className="divide-y divide-white/[.06]">{campaigns.map(c=>{const m=metrics[c.id]||{impressions:0,clicks:0};const server=servers.find(s=>s.id===c.server_id);return <article key={c.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center"><div className="h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-black/30">{c.image_url&&<img src={c.image_url} alt="" className="h-full w-full object-cover"/>}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{c.title}</h3><span className={`rounded-full px-2 py-1 text-[10px] ${c.status==='approved'?'bg-emerald-500/10 text-emerald-300':c.status==='rejected'?'bg-red-500/10 text-red-300':'bg-amber-500/10 text-amber-300'}`}>{statusLabel[c.status]||c.status}</span></div><p className="mt-1 text-xs text-slate-500">{server?.name||'เซิร์ฟเวอร์'} · {placements.find(p=>p.value===c.placement)?.label||c.placement}</p><p className="mt-1 text-[11px] text-slate-600">{new Date(c.starts_at).toLocaleDateString('th-TH')} – {new Date(c.ends_at).toLocaleDateString('th-TH')}</p>{c.rejection_reason&&<p className="mt-2 text-xs text-red-300">เหตุผล: {c.rejection_reason}</p>}</div><div className="flex gap-4 text-xs text-slate-400"><span className="inline-flex items-center gap-1"><Eye size={14}/>{m.impressions}</span><span className="inline-flex items-center gap-1"><MousePointerClick size={14}/>{m.clicks}</span></div></article>})}</div>}
+      <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#111722]"><div className="flex items-center justify-between border-b border-white/10 p-5"><div><h2 className="font-bold">{staffMode ? 'แคมเปญโฆษณาทั้งหมด' : 'แคมเปญของฉัน'}</h2><p className="mt-1 text-xs text-slate-500">{campaigns.length} รายการ</p></div><Megaphone className="text-cyan-300"/></div>
+        {loading ? <p className="p-10 text-center text-sm text-slate-400">กำลังโหลด...</p> : campaigns.length===0 ? <div className="p-12 text-center"><Megaphone size={28} className="mx-auto text-slate-600"/><p className="mt-3 text-sm text-slate-300">ยังไม่มีแคมเปญโฆษณา</p></div> : <div className="divide-y divide-white/[.06]">{campaigns.map(c=>{const m=metrics[c.id]||{impressions:0,clicks:0};const server=servers.find(s=>s.id===c.server_id);return <article key={c.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center"><div className="h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-black/30">{c.image_url&&<img src={c.image_url} alt="" className="h-full w-full object-cover"/>}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{c.title}</h3><span className={`rounded-full px-2 py-1 text-[10px] ${c.status==='approved'?'bg-emerald-500/10 text-emerald-300':c.status==='rejected'?'bg-red-500/10 text-red-300':'bg-amber-500/10 text-amber-300'}`}>{statusLabel[c.status]||c.status}</span></div><p className="mt-1 text-xs text-slate-500">{server?.name||'เซิร์ฟเวอร์'} · {placements.find(p=>p.value===c.placement)?.label||c.placement}</p><p className="mt-1 text-[11px] text-slate-600">{new Date(c.starts_at).toLocaleDateString('th-TH')} – {new Date(c.ends_at).toLocaleDateString('th-TH')}</p>{c.rejection_reason&&<p className="mt-2 text-xs text-red-300">เหตุผล: {c.rejection_reason}</p>}</div><div className="flex flex-wrap items-center gap-3"><div className="flex gap-4 text-xs text-slate-400"><span className="inline-flex items-center gap-1"><Eye size={14}/>{m.impressions}</span><span className="inline-flex items-center gap-1"><MousePointerClick size={14}/>{m.clicks}</span></div>{staffMode && <button onClick={async()=>{if(!supabase)return;const next=c.is_active?{is_active:false,status:'paused'}:{is_active:true,status:'approved'};const {error}=await supabase.from('advertisements').update(next).eq('id',c.id);if(error)setError(error.message);else await load()}} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">{c.is_active?'หยุดโฆษณา':'เปิดโฆษณา'}</button>}</div></article>})}</div>}
       </section>
       <p className="mt-5 text-xs leading-6 text-slate-600">สถิติเป็นจำนวนผู้เข้าชมแบบไม่ซ้ำต่อแคมเปญและต่อประเภทกิจกรรมในเบราว์เซอร์เดียวกัน ไม่ใช่ระบบคิดเงินตาม impression/click</p>
     </main>
