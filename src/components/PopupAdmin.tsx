@@ -27,7 +27,7 @@ export default function PopupAdmin({userId,onClose,role}:{userId:string;onClose:
     setLoading(false)
   }
   useEffect(()=>{if(canManagePopups)void load()},[canManagePopups])
-  if(section==='ads') return <AdsManager userId={userId} onClose={()=>setSection('popups')} staffMode />
+  if(section==='ads') return <AdsManager userId={userId} onClose={()=>setSection('popups')} staffMode role={role} />
   const startCreate=()=>{setEditing(null);setForm(blank);setShowForm(true);setError('');setNotice('')}
   const startEdit=(row:PopupRow)=>{
     setEditing(row.id);setForm({title:row.title??'',message:row.message??'',image_url:row.image_url??'',button_text:row.button_text??'',button_url:row.button_url??'',is_active:row.is_active,starts_at:toLocal(row.starts_at),ends_at:toLocal(row.ends_at)});setShowForm(true);setError('');setNotice('')
