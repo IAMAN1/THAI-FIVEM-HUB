@@ -8,7 +8,7 @@ type Campaign = {
   target_url: string | null; placement: string; starts_at: string; ends_at: string; status: string;
   is_active: boolean; rejection_reason: string | null; created_at: string
 }
-type Props = { userId: string; onClose: () => void; staffMode?: boolean }
+type Props = { userId: string; onClose: () => void; staffMode?: boolean; role?: string }
 const placements = [
   { value: 'home_left', label: 'หน้าแรก — พื้นที่โฆษณาด้านซ้าย' },
   { value: 'home_right', label: 'หน้าแรก — พื้นที่โฆษณาด้านขวา' },
@@ -19,7 +19,9 @@ const placements = [
 const localDate = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 const statusLabel: Record<string, string> = { pending: 'รอตรวจสอบ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ', paused: 'หยุดชั่วคราว', expired: 'หมดเวลา' }
 
-export default function AdsManager({ userId, onClose, staffMode = false }: Props) {
+export default function AdsManager({ userId, onClose, staffMode = false, role = 'user' }: Props) {
+  const canManageSideBanners = role === 'admin' || role === 'super_admin'
+  const availablePlacements = placements.filter(p => canManageSideBanners || !['home_left', 'home_right'].includes(p.value))
   const [servers, setServers] = useState<ServerOption[]>([])
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
   const [metrics, setMetrics] = useState<Record<string, { impressions: number; clicks: number }>>({})
@@ -30,7 +32,7 @@ export default function AdsManager({ userId, onClose, staffMode = false }: Props
   const [notice, setNotice] = useState('')
   const [form, setForm] = useState({
     server_id: '', title: '', description: '', image_url: '', target_url: '',
-    placement: 'home_left', starts_at: localDate(new Date()),
+    placement: 'search_top', starts_at: localDate(new Date()),
     ends_at: localDate(new Date(Date.now() + 7 * 86400000)),
   })
 
@@ -74,6 +76,7 @@ export default function AdsManager({ userId, onClose, staffMode = false }: Props
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (!supabase) return
+    if (!canManageSideBanners && ['home_left', 'home_right'].includes(form.placement)) { setError('เฉพาะ Admin และ Super Admin เท่านั้นที่สามารถเพิ่มป้ายด้านซ้ายหรือด้านขวาได้'); return }
     if (new Date(form.ends_at) <= new Date(form.starts_at)) { setError('วันสิ้นสุดต้องอยู่หลังวันเริ่มต้น'); return }
     setBusy(true); setError(''); setNotice('')
     const { error: insertError } = await supabase.from('advertisements').insert({
@@ -101,7 +104,7 @@ export default function AdsManager({ userId, onClose, staffMode = false }: Props
       {showForm && <form onSubmit={e=>void submit(e)} className="mt-7 rounded-2xl border border-blue-400/20 bg-[#111722] p-5"><div className="mb-5 flex items-center justify-between"><h2 className="font-bold">{staffMode ? 'สร้างโฆษณาใหม่' : 'สร้างคำขอโฆษณา'}</h2><button type="button" onClick={()=>setShowForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={17}/></button></div>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="text-xs text-slate-400">เซิร์ฟเวอร์ที่ต้องการโปรโมท *<select required value={form.server_id} onChange={e=>setForm(v=>({...v,server_id:e.target.value}))} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white"><option value="">เลือกเซิร์ฟเวอร์</option>{servers.map(server=><option key={server.id} value={server.id}>{server.name}</option>)}</select></label>
-          <label className="text-xs text-slate-400">ตำแหน่งโฆษณา *<select value={form.placement} onChange={e=>setForm(v=>({...v,placement:e.target.value}))} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white">{placements.map(p=><option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
+          <label className="text-xs text-slate-400">ตำแหน่งโฆษณา *<select value={form.placement} onChange={e=>setForm(v=>({...v,placement:e.target.value}))} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white">{availablePlacements.map(p=><option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
           <label className="text-xs text-slate-400 md:col-span-2">หัวข้อโฆษณา *<input required maxLength={100} value={form.title} onChange={e=>setForm(v=>({...v,title:e.target.value}))} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
           <label className="text-xs text-slate-400 md:col-span-2">คำโปรย<input maxLength={220} value={form.description} onChange={e=>setForm(v=>({...v,description:e.target.value}))} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
           <label className="text-xs text-slate-400 md:col-span-2">URL รูปแบนเนอร์ *<input required type="url" value={form.image_url} onChange={e=>setForm(v=>({...v,image_url:e.target.value}))} placeholder="https://..." className="mt-2 w-full rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-3 text-sm text-white outline-none focus:border-blue-400"/></label>
