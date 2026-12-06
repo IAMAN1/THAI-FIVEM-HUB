@@ -37,8 +37,10 @@ export default function AdsManager({ userId, onClose, staffMode = false }: Props
   const load = async () => {
     if (!supabase) return
     setLoading(true); setError('')
+    let serverQuery = supabase.from('servers').select('id,name').eq('visibility', 'published')
+    if (!staffMode) serverQuery = serverQuery.eq('owner_id', userId)
     const [serverResult, campaignResult] = await Promise.all([
-      (staffMode ? supabase.from('servers').select('id,name').eq('visibility', 'published') : supabase.from('servers').select('id,name').eq('owner_id', userId).eq('visibility', 'published')).order('name'),
+      serverQuery.order('name'),
       supabase.from('advertisements').select('id,server_id,title,description,image_url,target_url,placement,starts_at,ends_at,status,is_active,rejection_reason,created_at').order('created_at', { ascending: false }),
     ])
     if (serverResult.error) setError(serverResult.error.message)
